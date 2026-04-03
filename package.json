@@ -1,0 +1,44 @@
+{
+  "name": "j-admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10.33.0"
+  },
+  "scripts": {
+    "prepare": "node ./scripts/prepare-husky.mjs",
+    "check:catalog": "node ./scripts/validate-catalog.mjs",
+    "dev": "turbo run dev --parallel --filter=j-mf01001-host --filter=j-mf03110-user-center --filter=j-mf04110-order-center --filter=j-mf01110-system-admin",
+    "dev:host": "turbo run dev --filter=j-mf01001-host",
+    "build": "turbo run build",
+    "lint": "pnpm check:catalog && turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "check": "pnpm lint && pnpm typecheck && pnpm build"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
+    "@eslint/js": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-react-hooks": "catalog:",
+    "eslint-plugin-react-refresh": "catalog:",
+    "globals": "catalog:",
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,tsx,jsx,json,css,md,html}": [
+      "prettier --write"
+    ]
+  }
+}

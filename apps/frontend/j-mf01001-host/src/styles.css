@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+@import '@j-admin/theme/styles.css';
+
+html,
+body {
+  min-height: 100%;
+}
+
+.shell-root {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.shell-frame {
+  min-height: calc(100vh - 48px);
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-muted);
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-soft);
+}
+
+.shell-sidebar {
+  background: transparent !important;
+  border-inline-end: 1px solid var(--surface-border);
+}
+
+.shell-header {
+  height: var(--header-height);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: transparent !important;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.shell-content {
+  padding: 20px;
+  display: grid;
+  gap: 20px;
+}
+
+.shell-tabs .ant-tabs-nav {
+  margin: 0 !important;
+}
+
+.shell-menu {
+  background: transparent !important;
+  border-inline-end: none !important;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.micro-app-host {
+  min-height: calc(100vh - 250px);
+}
+
+.micro-app-host micro-app {
+  display: block;
+  min-height: calc(100vh - 250px);
+}

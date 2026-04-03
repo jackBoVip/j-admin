@@ -1,0 +1,90 @@
+:root {
+  color-scheme: light;
+  --color-primary: #1677ff;
+  --layout-bg: #f5f7fb;
+  --surface-bg: #ffffff;
+  --surface-muted: rgba(255, 255, 255, 0.72);
+  --surface-border: rgba(15, 23, 42, 0.08);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --header-height: 64px;
+  --sidebar-width: 260px;
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --shadow-soft: 0 24px 64px rgba(15, 23, 42, 0.12);
+  --glass-blur: 22px;
+  font-family: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 26%),
+    radial-gradient(circle at top right, rgba(14, 165, 233, 0.14), transparent 22%),
+    var(--layout-bg);
+  color: var(--text-primary);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #38bdf8;
+  --layout-bg: #07111f;
+  --surface-bg: #101826;
+  --surface-muted: rgba(16, 24, 38, 0.8);
+  --surface-border: rgba(148, 163, 184, 0.16);
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --shadow-soft: 0 28px 72px rgba(2, 6, 23, 0.55);
+}
+
+:root[data-theme='glass'] {
+  --color-primary: #0ea5e9;
+  --layout-bg: #dbeafe;
+  --surface-bg: rgba(255, 255, 255, 0.66);
+  --surface-muted: rgba(255, 255, 255, 0.48);
+  --surface-border: rgba(255, 255, 255, 0.48);
+  --text-primary: #082f49;
+  --text-secondary: #155e75;
+  --radius-lg: 24px;
+  --shadow-soft: 0 30px 72px rgba(14, 165, 233, 0.18);
+}
+
+:root[data-theme='compact'] {
+  --color-primary: #2563eb;
+  --layout-bg: #eef2ff;
+  --surface-bg: #ffffff;
+  --surface-muted: rgba(255, 255, 255, 0.9);
+  --surface-border: rgba(79, 70, 229, 0.12);
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+}
+
+.surface-panel {
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.glass-panel {
+  background: var(--surface-muted);
+  backdrop-filter: blur(var(--glass-blur));
+}

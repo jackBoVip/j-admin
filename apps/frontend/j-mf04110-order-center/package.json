@@ -1,0 +1,34 @@
+{
+  "name": "j-mf04110-order-center",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 7102 --strictPort",
+    "build": "vite build",
+    "lint": "eslint src vite.config.ts --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@j-admin/contracts": "workspace:*",
+    "@j-admin/i18n": "workspace:*",
+    "@j-admin/micro-core": "workspace:*",
+    "@j-admin/theme": "workspace:*",
+    "@j-admin/ui": "workspace:*",
+    "antd": "catalog:",
+    "i18next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
