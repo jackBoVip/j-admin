@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./antd": "./src/antd.ts",
+    "./presets": "./src/presets.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

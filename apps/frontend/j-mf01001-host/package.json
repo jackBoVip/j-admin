@@ -26,6 +26,7 @@
     "react-router-dom": "catalog:"
   },
   "devDependencies": {
+    "@j-admin/internal-vite-config": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

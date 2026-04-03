@@ -12,17 +12,6 @@
     "skipLibCheck": true,
     "strict": true,
     "noFallthroughCasesInSwitch": true,
-    "jsx": "react-jsx",
-    "paths": {
-      "@j-admin/contracts": ["./packages/contracts/src/index.ts"],
-      "@j-admin/micro-core": ["./packages/micro-core/src/index.tsx"],
-      "@j-admin/ui": ["./packages/ui/src/index.tsx"],
-      "@j-admin/theme": ["./packages/theme/src/index.ts"],
-      "@j-admin/theme/styles.css": ["./packages/theme/src/styles.css"],
-      "@j-admin/i18n": ["./packages/i18n/src/index.ts"],
-      "@j-admin/router": ["./packages/router/src/index.ts"],
-      "@j-admin/store": ["./packages/store/src/index.ts"],
-      "@j-admin/utils": ["./packages/utils/src/index.ts"]
-    }
+    "jsx": "react-jsx"
   }
 }
