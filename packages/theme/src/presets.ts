@@ -1,62 +1,37 @@
-import { themeNames, type ThemeName } from '@j-admin/contracts';
+import type { ThemeName } from '@j-admin/contracts';
+import { themeDefinitions, type ThemePreset } from './themes';
 
-interface ThemePreset {
-  label: string;
-  colorPrimary: string;
-  colorBgLayout: string;
-  colorBgContainer: string;
-  colorText: string;
-  colorTextSecondary: string;
-  borderRadius: number;
-}
+/**
+ * 主题名到 Ant Design Token 预设的只读映射。
+ */
+export const themePresets: Record<ThemeName, ThemePreset> = Object.fromEntries(
+  Object.entries(themeDefinitions).map(([themeName, definition]) => [
+    themeName,
+    definition.preset,
+  ]),
+) as Record<ThemeName, ThemePreset>;
 
-export const themePresets: Record<ThemeName, ThemePreset> = {
-  default: {
-    label: 'Aurora',
-    colorPrimary: '#1677ff',
-    colorBgLayout: '#f5f7fb',
-    colorBgContainer: '#ffffff',
-    colorText: '#0f172a',
-    colorTextSecondary: '#475569',
-    borderRadius: 16,
-  },
-  dark: {
-    label: 'Night Shift',
-    colorPrimary: '#38bdf8',
-    colorBgLayout: '#07111f',
-    colorBgContainer: '#101826',
-    colorText: '#e2e8f0',
-    colorTextSecondary: '#94a3b8',
-    borderRadius: 16,
-  },
-  glass: {
-    label: 'Glass Deck',
-    colorPrimary: '#0ea5e9',
-    colorBgLayout: '#dbeafe',
-    colorBgContainer: 'rgba(255, 255, 255, 0.65)',
-    colorText: '#082f49',
-    colorTextSecondary: '#155e75',
-    borderRadius: 20,
-  },
-  compact: {
-    label: 'Compact Ops',
-    colorPrimary: '#2563eb',
-    colorBgLayout: '#eef2ff',
-    colorBgContainer: '#ffffff',
-    colorText: '#111827',
-    colorTextSecondary: '#4b5563',
-    borderRadius: 10,
-  },
-};
-
-export const themeOptions = themeNames.map((name) => ({
-  value: name,
-  label: themePresets[name].label,
-}));
-
+/**
+ * 将指定主题应用到目标元素。
+ *
+ * 会同时写入 `data-theme`、`color-scheme` 以及所有 CSS 自定义变量。
+ *
+ * @param themeName - 目标主题名称
+ * @param target - 需要挂载主题变量的 DOM 元素，默认 `document.documentElement`
+ * @returns 无返回值
+ */
 export function applyTheme(
   themeName: ThemeName,
   target: HTMLElement = document.documentElement,
 ) {
+  const definition = themeDefinitions[themeName];
+
   target.dataset.theme = themeName;
+  target.style.colorScheme = definition.colorScheme;
+
+  for (const [variableName, variableValue] of Object.entries(
+    definition.cssVariables,
+  )) {
+    target.style.setProperty(variableName, variableValue);
+  }
 }

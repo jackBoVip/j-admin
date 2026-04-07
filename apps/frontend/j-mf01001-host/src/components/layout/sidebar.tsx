@@ -1,66 +1,72 @@
-import type { ReactNode } from 'react';
+import { ApartmentOutlined } from '@ant-design/icons';
 
-import {
-  DashboardOutlined,
-  SettingOutlined,
-  ShoppingCartOutlined,
-  TeamOutlined,
-} from '@ant-design/icons';
-import { Menu } from 'antd';
-import { useTranslation } from 'react-i18next';
-
-import type { MenuNode, PermissionKey } from '@j-admin/contracts';
-import { localMenuTree } from '@j-admin/router';
+import type { PermissionKey } from '@j-admin/contracts';
 import { BrandMark } from '@j-admin/ui';
 
-const iconMap: Record<string, ReactNode> = {
-  DashboardOutlined: <DashboardOutlined />,
-  SettingOutlined: <SettingOutlined />,
-  ShoppingCartOutlined: <ShoppingCartOutlined />,
-  TeamOutlined: <TeamOutlined />,
-};
-
-function hasPermission(menu: MenuNode, permissions: PermissionKey[]) {
-  if (!menu.auth || menu.auth.length === 0) {
-    return true;
-  }
-
-  return menu.auth.some((permission) => permissions.includes(permission));
-}
+import { HeaderTools } from './header-tools';
+import { NavigationMenu } from './menu';
+import { UserChip } from './user-chip';
 
 interface SidebarProps {
   permissions: PermissionKey[];
   selectedKey: string | undefined;
   onNavigate: (path: string) => void;
+  onOpenPreferences: () => void;
+  collapsed?: boolean;
+  showUtilities?: boolean;
+  className?: string;
 }
 
 export function Sidebar({
   permissions,
   selectedKey,
   onNavigate,
+  onOpenPreferences,
+  collapsed = false,
+  showUtilities = false,
+  className,
 }: SidebarProps) {
-  const { t } = useTranslation(['menu']);
-
-  const menuItems = localMenuTree
-    .filter((menu) => hasPermission(menu, permissions))
-    .map((menu) => ({
-      key: menu.key,
-      icon: menu.icon ? iconMap[menu.icon] : undefined,
-      label: t(menu.title),
-      onClick: () => onNavigate(menu.path),
-    }));
-
   return (
-    <aside className="layout-sidebar">
-      <div style={{ padding: 24 }}>
-        <BrandMark subtitle="micro-app host" />
+    <aside
+      className={`layout-sidebar${collapsed ? ' layout-sidebar-collapsed' : ''}${
+        className ? ` ${className}` : ''
+      }`}
+    >
+      <div
+        className={`layout-sidebar-brand${
+          collapsed ? ' layout-sidebar-brand-collapsed' : ''
+        }`}
+      >
+        <span className="layout-sidebar-brand-icon">
+          <ApartmentOutlined />
+        </span>
+        <div
+          className={`layout-sidebar-brand-copy${
+            collapsed ? ' layout-sidebar-brand-copy-collapsed' : ''
+          }`}
+          aria-hidden={collapsed}
+        >
+          <BrandMark subtitle="micro-app host" />
+        </div>
       </div>
-      <Menu
-        mode="inline"
-        selectedKeys={selectedKey ? [selectedKey] : []}
-        items={menuItems}
-        className="layout-menu"
-      />
+      <div className="layout-sidebar-menu-shell">
+        <NavigationMenu
+          permissions={permissions}
+          selectedKey={selectedKey}
+          onNavigate={onNavigate}
+          collapsed={collapsed}
+          className="layout-menu"
+        />
+      </div>
+      {showUtilities ? (
+        <div className="layout-sidebar-utilities">
+          <HeaderTools
+            onOpenPreferences={onOpenPreferences}
+            className="layout-sidebar-tools"
+          />
+          <UserChip className="layout-sidebar-user" />
+        </div>
+      ) : null}
     </aside>
   );
 }

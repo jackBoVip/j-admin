@@ -1,14 +1,5 @@
-import {
-  Suspense,
-  lazy,
-  startTransition,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 
-import type { i18n as I18nInstance } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -22,64 +13,21 @@ import {
   createAppManifests,
   findManifestByPath,
 } from '@j-admin/router';
-import { useShellStore as useStore } from '@j-admin/store';
-import { applyTheme } from '@j-admin/theme/presets';
+import {
+  dashboardTabKey,
+  getOrderedTabs,
+  useShellStore as useStore,
+} from '@j-admin/store';
 
+import { LayoutShell } from '@/components/layout/layout-shell';
 import { RoutesView } from '@/components/layout/routes';
-import { ThemeProvider } from '@/components/theme-provider';
 import { microAppEntries } from '@/config/entries';
+import { loadShellContext } from '@/services/shell-service';
 
-const Header = lazy(async () => {
-  const module = await import('@/components/layout/header');
-  return { default: module.Header };
+const PreferencesDrawer = lazy(async () => {
+  const module = await import('@/components/preferences/preferences-drawer');
+  return { default: module.PreferencesDrawer };
 });
-
-const Sidebar = lazy(async () => {
-  const module = await import('@/components/layout/sidebar');
-  return { default: module.Sidebar };
-});
-
-const TabsBar = lazy(async () => {
-  const module = await import('@/components/layout/tabs');
-  return { default: module.TabsBar };
-});
-
-function SidebarFallback() {
-  return (
-    <aside className="layout-sidebar-fallback">
-      <div className="layout-brand-fallback" />
-      <div className="layout-nav-fallback">
-        <div className="layout-nav-item-fallback layout-nav-item-fallback-active" />
-        <div className="layout-nav-item-fallback" />
-        <div className="layout-nav-item-fallback" />
-        <div className="layout-nav-item-fallback" />
-      </div>
-    </aside>
-  );
-}
-
-function HeaderFallback() {
-  return (
-    <div className="layout-header-fallback">
-      <div className="layout-title-fallback" />
-      <div className="layout-actions-fallback">
-        <div className="layout-control-fallback" />
-        <div className="layout-control-fallback" />
-        <div className="layout-user-fallback" />
-      </div>
-    </div>
-  );
-}
-
-function TabsFallback() {
-  return (
-    <div className="layout-tabs-fallback">
-      <div className="layout-tab-fallback layout-tab-fallback-active" />
-      <div className="layout-tab-fallback" />
-      <div className="layout-tab-fallback" />
-    </div>
-  );
-}
 
 function resolveActiveMenuKey(pathname: string) {
   if (pathname === '/dashboard') {
@@ -91,7 +39,7 @@ function resolveActiveMenuKey(pathname: string) {
   )?.name;
 }
 
-export function Workspace({ i18n }: { i18n: I18nInstance }) {
+export function Workspace() {
   const manifests = useMemo(() => createAppManifests(microAppEntries), []);
   const manifestRegistry = useMemo<Record<string, AppManifest>>(
     () =>
@@ -107,26 +55,58 @@ export function Workspace({ i18n }: { i18n: I18nInstance }) {
   const { t } = useTranslation(['menu']);
 
   const theme = useStore((state) => state.theme);
+  const layoutPreset = useStore((state) => state.layoutPreset);
   const language = useStore((state) => state.language);
   const permissions = useStore((state) => state.permissions);
   const userStub = useStore((state) => state.userStub);
+  const authTokens = useStore((state) => state.authTokens);
   const tabs = useStore((state) => state.tabs);
-  const setTheme = useStore((state) => state.setTheme);
-  const setLanguage = useStore((state) => state.setLanguage);
+  const tabsReloadVersionByKey = useStore(
+    (state) => state.tabsReloadVersionByKey,
+  );
+  const tabsMaximized = useStore((state) => state.tabsMaximized);
   const addTab = useStore((state) => state.addTab);
   const removeTab = useStore((state) => state.removeTab);
+  const pinTab = useStore((state) => state.pinTab);
+  const unpinTab = useStore((state) => state.unpinTab);
+  const reloadTab = useStore((state) => state.reloadTab);
+  const closeTabsLeftOf = useStore((state) => state.closeTabsLeftOf);
+  const closeTabsRightOf = useStore((state) => state.closeTabsRightOf);
+  const closeOtherTabs = useStore((state) => state.closeOtherTabs);
+  const closeAllTabs = useStore((state) => state.closeAllTabs);
+  const setAuthSession = useStore((state) => state.setAuthSession);
+  const setMenuTree = useStore((state) => state.setMenuTree);
+  const setTabsMaximized = useStore((state) => state.setTabsMaximized);
 
   const [lastMessage, setLastMessage] = useState<MicroAppMessage>();
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [hasLoadedPreferences, setHasLoadedPreferences] = useState(false);
   const activeMenuKey = resolveActiveMenuKey(location.pathname);
   const dashboardTabTitle = t('menu:dashboard');
-
-  useLayoutEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+  const orderedTabs = useMemo(() => getOrderedTabs(tabs), [tabs]);
 
   useEffect(() => {
-    void i18n.changeLanguage(language);
-  }, [i18n, language]);
+    if (!authTokens?.accessToken) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void loadShellContext()
+      .then(({ session, menus }) => {
+        if (cancelled) {
+          return;
+        }
+
+        setAuthSession(session);
+        setMenuTree(menus);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authTokens?.accessToken, setAuthSession, setMenuTree]);
 
   useEffect(() => {
     const currentManifest = findManifestByPath(manifests, location.pathname);
@@ -136,6 +116,7 @@ export function Workspace({ i18n }: { i18n: I18nInstance }) {
         key: currentManifest.name,
         title: currentManifest.title,
         path: location.pathname,
+        icon: currentManifest.icon,
         closable: true,
       });
       return;
@@ -143,9 +124,10 @@ export function Workspace({ i18n }: { i18n: I18nInstance }) {
 
     if (location.pathname === '/dashboard') {
       addTab({
-        key: 'dashboard',
+        key: dashboardTabKey,
         title: dashboardTabTitle,
         path: '/dashboard',
+        icon: 'DashboardOutlined',
         closable: false,
       });
     }
@@ -171,66 +153,133 @@ export function Workspace({ i18n }: { i18n: I18nInstance }) {
     [language, permissions, theme, userStub],
   );
 
+  function navigateToTab(key: string) {
+    const targetTab = orderedTabs.find((tab) => tab.key === key);
+
+    if (targetTab) {
+      navigate(targetTab.path);
+    }
+  }
+
+  function navigateAfterTabRemoval(removedKeys: string[]) {
+    if (
+      removedKeys.length === 0 ||
+      !activeMenuKey ||
+      !removedKeys.includes(activeMenuKey)
+    ) {
+      return;
+    }
+
+    const removedKeySet = new Set(removedKeys);
+    const activeIndex = orderedTabs.findIndex(
+      (tab) => tab.key === activeMenuKey,
+    );
+    const remainingTabs = orderedTabs.filter(
+      (tab) => !removedKeySet.has(tab.key),
+    );
+
+    if (remainingTabs.length === 0) {
+      navigate('/dashboard');
+      return;
+    }
+
+    const fallbackIndex = Math.min(
+      Math.max(activeIndex, 0),
+      remainingTabs.length - 1,
+    );
+    navigate(remainingTabs[fallbackIndex]?.path ?? '/dashboard');
+  }
+
   return (
-    <ThemeProvider theme={theme}>
-      <div className="layout-root">
-        <div className="layout-frame">
-          <Suspense fallback={<SidebarFallback />}>
-            <Sidebar
-              permissions={permissions}
-              selectedKey={activeMenuKey}
-              onNavigate={(path) => {
-                navigate(path);
-              }}
-            />
-          </Suspense>
-          <div className="layout-main">
-            <Suspense fallback={<HeaderFallback />}>
-              <Header
-                theme={theme}
-                language={language}
-                userName={userStub.name}
-                onThemeChange={(nextTheme) => {
-                  setTheme(nextTheme);
-                }}
-                onLanguageChange={(nextLanguage) => {
-                  startTransition(() => {
-                    setLanguage(nextLanguage);
-                  });
-                }}
-              />
-            </Suspense>
-            <div className="layout-content">
-              <Suspense fallback={<TabsFallback />}>
-                <TabsBar
-                  activeKey={activeMenuKey}
-                  tabs={tabs}
-                  onChange={(key) => {
-                    const target = tabs.find((tab) => tab.key === key);
+    <div className="layout-root">
+      <LayoutShell
+        key={layoutPreset}
+        layoutPreset={layoutPreset}
+        permissions={permissions}
+        activeKey={activeMenuKey}
+        tabs={orderedTabs}
+        tabsMaximized={tabsMaximized}
+        onNavigate={(path) => {
+          navigate(path);
+        }}
+        onTabChange={navigateToTab}
+        onTabRemove={(key) => {
+          navigateAfterTabRemoval(removeTab(key));
+        }}
+        onTabPin={(key) => {
+          pinTab(key);
+        }}
+        onTabUnpin={(key) => {
+          unpinTab(key);
+        }}
+        onTabReload={(key) => {
+          reloadTab(key);
+        }}
+        onTabOpenInNewWindow={(key) => {
+          const targetTab = orderedTabs.find((tab) => tab.key === key);
 
-                    if (target) {
-                      navigate(target.path);
-                    }
-                  }}
-                  onRemove={(key) => {
-                    removeTab(key);
+          if (!targetTab) {
+            return;
+          }
 
-                    if (activeMenuKey === key) {
-                      navigate('/dashboard');
-                    }
-                  }}
-                />
-              </Suspense>
-              <RoutesView
-                manifestRegistry={manifestRegistry}
-                hostData={hostData}
-                lastMessage={lastMessage}
-                onMessageChange={setLastMessage}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </ThemeProvider>
+          window.open(
+            new URL(targetTab.path, window.location.origin).toString(),
+            '_blank',
+            'noopener,noreferrer',
+          );
+        }}
+        onCloseTabsLeft={(key) => {
+          navigateAfterTabRemoval(closeTabsLeftOf(key));
+        }}
+        onCloseTabsRight={(key) => {
+          navigateAfterTabRemoval(closeTabsRightOf(key));
+        }}
+        onCloseOtherTabs={(key) => {
+          navigateAfterTabRemoval(closeOtherTabs(key));
+        }}
+        onCloseAllTabs={() => {
+          navigateAfterTabRemoval(closeAllTabs());
+        }}
+        onTabMaximize={(key) => {
+          if (activeMenuKey !== key) {
+            navigateToTab(key);
+          }
+
+          setTabsMaximized(true);
+        }}
+        onTabMinimize={(key) => {
+          if (activeMenuKey !== key) {
+            navigateToTab(key);
+          }
+
+          setTabsMaximized(false);
+        }}
+        onToggleTabsMaximized={() => {
+          setTabsMaximized(!tabsMaximized);
+        }}
+        onOpenPreferences={() => {
+          setHasLoadedPreferences(true);
+          setPreferencesOpen(true);
+        }}
+      >
+        <RoutesView
+          manifestRegistry={manifestRegistry}
+          hostData={hostData}
+          lastMessage={lastMessage}
+          tabsReloadVersionByKey={tabsReloadVersionByKey}
+          onMessageChange={setLastMessage}
+        />
+      </LayoutShell>
+      {hasLoadedPreferences ? (
+        <Suspense fallback={null}>
+          <PreferencesDrawer
+            open={preferencesOpen}
+            onClose={() => {
+              setPreferencesOpen(false);
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </div>
   );
 }

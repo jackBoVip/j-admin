@@ -12,7 +12,7 @@ export function DashboardPage({ lastMessage }: DashboardPageProps) {
   const { t } = useTranslation(['common', 'menu']);
 
   return (
-    <Space direction="vertical" size={20} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={20} style={{ width: '100%' }}>
       <PageSurface
         title={
           <Space size={12}>
@@ -68,7 +68,7 @@ export function DashboardPage({ lastMessage }: DashboardPageProps) {
 
       <PageSurface title="Latest Child Message">
         {lastMessage ? (
-          <Space direction="vertical" size={4}>
+          <Space orientation="vertical" size={4}>
             <Typography.Text strong>{lastMessage.type}</Typography.Text>
             <Typography.Paragraph style={{ marginBottom: 0 }}>
               {JSON.stringify(lastMessage.payload, null, 2)}

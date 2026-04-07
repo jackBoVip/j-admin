@@ -6,59 +6,31 @@
 import { createInstance, type Resource } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { localeKeys, type LocaleKey, type LocaleModule } from '@j-admin/contracts';
+import {
+  localeKeys,
+  type LocaleKey,
+  type LocaleModule,
+} from '@j-admin/contracts';
+import { hostLocaleModules } from './locales/apps/host';
+import {
+  microAppLocaleModules,
+  orderLocaleModule,
+  systemLocaleModule,
+  userLocaleModule,
+} from './locales/apps/micro-apps';
 
 /** 基座内置的公共与菜单等命名空间资源，可与业务模块合并。 */
 export const baseLocaleModules: LocaleModule[] = [
-  {
-    namespace: 'common',
-    resources: {
-      'zh-CN': {
-        title: '微前端管理平台',
-        dashboard: '仪表盘',
-        language: '语言',
-        theme: '主题',
-        updated: '最近同步',
-        permission: '权限',
-        microApp: '微应用',
-        standalone: '独立运行',
-        embedded: '嵌入运行',
-        shellMessage: '来自宿主应用的消息',
-        childMessage: '来自子应用的消息',
-      },
-      'en-US': {
-        title: 'Micro Frontend Admin Platform',
-        dashboard: 'Dashboard',
-        language: 'Language',
-        theme: 'Theme',
-        updated: 'Last sync',
-        permission: 'Permission',
-        microApp: 'Micro app',
-        standalone: 'Standalone',
-        embedded: 'Embedded',
-        shellMessage: 'Message from host',
-        childMessage: 'Message from child app',
-      },
-    },
-  },
-  {
-    namespace: 'menu',
-    resources: {
-      'zh-CN': {
-        dashboard: '平台概览',
-        users: '用户应用',
-        orders: '订单应用',
-        system: '系统应用',
-      },
-      'en-US': {
-        dashboard: 'Overview',
-        users: 'User App',
-        orders: 'Order App',
-        system: 'System App',
-      },
-    },
-  },
+  ...hostLocaleModules,
+  ...microAppLocaleModules,
 ];
+export {
+  hostLocaleModules,
+  microAppLocaleModules,
+  orderLocaleModule,
+  systemLocaleModule,
+  userLocaleModule,
+};
 
 /**
  * 将多个 {@link LocaleModule} 合并为 i18next 所需的 `resources` 结构。
@@ -66,6 +38,7 @@ export const baseLocaleModules: LocaleModule[] = [
  * @returns 按语言键分组的资源映射
  */
 function mergeLocaleModules(modules: LocaleModule[]) {
+  // i18next 要求 resources 结构为 resources[locale][namespace] = messages
   return modules.reduce<Resource>((resourceMap, module) => {
     for (const localeKey of localeKeys) {
       const localeBucket = (resourceMap[localeKey] ??= {});
@@ -110,7 +83,10 @@ export async function createI18n({
  * @param namespace - i18next 命名空间
  * @param resources - 各语言键下的键值对
  */
-export function createLocaleModule(namespace: string, resources: LocaleModule['resources']): LocaleModule {
+export function createLocaleModule(
+  namespace: string,
+  resources: LocaleModule['resources'],
+): LocaleModule {
   return {
     namespace,
     resources,

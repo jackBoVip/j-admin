@@ -5,7 +5,7 @@
 
 /**
  * 判断当前是否在浏览器环境（存在 `window`）。
- * @returns 在浏览器中为 `true`，在 Node/SSR 等为 `false`
+ * @returns 在浏览器中为 `true`，在 Node/SSR 等环境为 `false`
  */
 export function isBrowser() {
   return typeof window !== 'undefined';
@@ -15,8 +15,12 @@ export function isBrowser() {
  * 断言条件为真，否则抛出带指定消息的 `Error`。
  * @param condition - 待断言的值
  * @param message - 失败时错误信息
+ * @returns 无返回值；仅在断言失败时抛错
  */
-export function invariant(condition: unknown, message: string): asserts condition {
+export function invariant(
+  condition: unknown,
+  message: string,
+): asserts condition {
   if (!condition) {
     throw new Error(message);
   }
@@ -37,10 +41,12 @@ export function typedEntries<T extends Record<string, unknown>>(value: T) {
  * @returns 可读标题；无有效段时返回 `'Overview'`
  */
 export function titleFromPath(path: string) {
-  return path
-    .split('/')
-    .filter(Boolean)
-    .slice(-1)[0]
-    ?.replace(/-/g, ' ')
-    .replace(/\b\w/g, (segment) => segment.toUpperCase()) ?? 'Overview';
+  return (
+    path
+      .split('/')
+      .filter(Boolean)
+      .slice(-1)[0]
+      ?.replace(/-/g, ' ')
+      .replace(/\b\w/g, (segment) => segment.toUpperCase()) ?? 'Overview'
+  );
 }

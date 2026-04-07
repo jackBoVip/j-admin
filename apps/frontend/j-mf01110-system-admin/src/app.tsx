@@ -11,9 +11,16 @@ import {
   Typography,
 } from 'antd';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+} from 'react-router-dom';
 
 import { defaultUserStub, type ShellBridgeSnapshot } from '@j-admin/contracts';
+import { systemAdminRoutePaths } from '@j-admin/router';
 import {
   addMicroAppDataListener,
   dispatchToShell,
@@ -35,7 +42,9 @@ function SystemWorkspace({ i18n }: { i18n: I18nInstance }) {
   const { t } = useTranslation(['common', 'system']);
   const embedded = isMicroAppEnvironment();
   const navigate = useNavigate();
-  const [bridge, setBridge] = useState<ShellBridgeSnapshot>(() => getMicroAppData() ?? fallbackBridge);
+  const [bridge, setBridge] = useState<ShellBridgeSnapshot>(
+    () => getMicroAppData() ?? fallbackBridge,
+  );
 
   useEffect(() => {
     const unsubscribe = addMicroAppDataListener<ShellBridgeSnapshot>((data) => {
@@ -56,7 +65,9 @@ function SystemWorkspace({ i18n }: { i18n: I18nInstance }) {
         <div className="child-stack">
           <section className="child-hero">
             <Space orientation="vertical" size={8}>
-              <StatusTag>{embedded ? t('common:embedded') : t('common:standalone')}</StatusTag>
+              <StatusTag>
+                {embedded ? t('common:embedded') : t('common:standalone')}
+              </StatusTag>
               <Typography.Title level={2} style={{ margin: 0 }}>
                 {t('system:title')}
               </Typography.Title>
@@ -81,7 +92,10 @@ function SystemWorkspace({ i18n }: { i18n: I18nInstance }) {
                 <Button href="http://localhost:7103" target="_blank">
                   Open standalone
                 </Button>
-                <Button type="link" onClick={() => navigate('/details')}>
+                <Button
+                  type="link"
+                  onClick={() => navigate(systemAdminRoutePaths.details)}
+                >
                   {t('system:details')}
                 </Button>
               </Space>
@@ -90,9 +104,12 @@ function SystemWorkspace({ i18n }: { i18n: I18nInstance }) {
 
           <Routes>
             <Route
-              path="/overview"
+              path={systemAdminRoutePaths.overview}
               element={
-                <PageSurface title={t('system:overview')} extra={<StatusTag>{bridge.language}</StatusTag>}>
+                <PageSurface
+                  title={t('system:overview')}
+                  extra={<StatusTag>{bridge.language}</StatusTag>}
+                >
                   <List
                     dataSource={[
                       'Plugin manifest contract',
@@ -112,7 +129,7 @@ function SystemWorkspace({ i18n }: { i18n: I18nInstance }) {
               }
             />
             <Route
-              path="/details"
+              path={systemAdminRoutePaths.details}
               element={
                 <PageSurface title={t('system:details')}>
                   <Space orientation="vertical" size={12}>
@@ -126,7 +143,10 @@ function SystemWorkspace({ i18n }: { i18n: I18nInstance }) {
                 </PageSurface>
               }
             />
-            <Route path="*" element={<Navigate to="/overview" replace />} />
+            <Route
+              path="*"
+              element={<Navigate to={systemAdminRoutePaths.overview} replace />}
+            />
           </Routes>
         </div>
       </div>
@@ -137,7 +157,9 @@ function SystemWorkspace({ i18n }: { i18n: I18nInstance }) {
 export function App({ i18n }: { i18n: I18nInstance }) {
   return (
     <I18nextProvider i18n={i18n}>
-      <BrowserRouter basename={isMicroAppEnvironment() ? getMicroAppBaseRoute() : '/'}>
+      <BrowserRouter
+        basename={isMicroAppEnvironment() ? getMicroAppBaseRoute() : '/'}
+      >
         <SystemWorkspace i18n={i18n} />
       </BrowserRouter>
     </I18nextProvider>

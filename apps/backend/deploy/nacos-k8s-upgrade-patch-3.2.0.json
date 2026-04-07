@@ -1,0 +1,148 @@
+{
+  "spec": {
+    "strategy": {
+      "type": "Recreate"
+    },
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "nacos",
+            "image": "docker.io/nacos/nacos-server:v3.2.0",
+            "imagePullPolicy": "IfNotPresent",
+            "env": [
+              {
+                "name": "MODE",
+                "value": "standalone"
+              },
+              {
+                "name": "SPRING_DATASOURCE_PLATFORM",
+                "value": "mysql"
+              },
+              {
+                "name": "MYSQL_SERVICE_HOST",
+                "value": "10.211.55.3"
+              },
+              {
+                "name": "MYSQL_SERVICE_PORT",
+                "value": "3306"
+              },
+              {
+                "name": "MYSQL_SERVICE_DB_NAME",
+                "value": "nacos_config"
+              },
+              {
+                "name": "MYSQL_SERVICE_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "nacos-db-secret",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "MYSQL_SERVICE_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "nacos-db-secret",
+                    "key": "password"
+                  }
+                }
+              },
+              {
+                "name": "NACOS_AUTH_TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "nacos-auth-secret",
+                    "key": "token"
+                  }
+                }
+              },
+              {
+                "name": "NACOS_AUTH_IDENTITY_KEY",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "nacos-auth-secret",
+                    "key": "identityKey"
+                  }
+                }
+              },
+              {
+                "name": "NACOS_AUTH_IDENTITY_VALUE",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "nacos-auth-secret",
+                    "key": "identityValue"
+                  }
+                }
+              },
+              {
+                "name": "JVM_XMS",
+                "value": "1024m"
+              },
+              {
+                "name": "JVM_XMX",
+                "value": "1024m"
+              },
+              {
+                "name": "JVM_XMN",
+                "value": "512m"
+              }
+            ],
+            "ports": [
+              {
+                "name": "http",
+                "containerPort": 8848,
+                "hostPort": 18848
+              },
+              {
+                "name": "grpc-client",
+                "containerPort": 9848,
+                "hostPort": 19848
+              },
+              {
+                "name": "grpc-raft",
+                "containerPort": 9849,
+                "hostPort": 19849
+              }
+            ],
+            "livenessProbe": {
+              "failureThreshold": 6,
+              "httpGet": {
+                "path": "/nacos/",
+                "port": 8848,
+                "scheme": "HTTP"
+              },
+              "initialDelaySeconds": 60,
+              "periodSeconds": 20,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "readinessProbe": {
+              "failureThreshold": 12,
+              "httpGet": {
+                "path": "/nacos/",
+                "port": 8848,
+                "scheme": "HTTP"
+              },
+              "initialDelaySeconds": 30,
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 5
+            },
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "2Gi"
+              },
+              "requests": {
+                "cpu": "250m",
+                "memory": "1Gi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

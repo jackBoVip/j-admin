@@ -12,6 +12,7 @@
   "dependencies": {
     "@ant-design/icons": "catalog:",
     "@j-admin/contracts": "workspace:*",
+    "@j-admin/http": "workspace:*",
     "@j-admin/i18n": "workspace:*",
     "@j-admin/micro-core": "workspace:*",
     "@j-admin/router": "workspace:*",
@@ -19,6 +20,7 @@
     "@j-admin/theme": "workspace:*",
     "@j-admin/ui": "workspace:*",
     "antd": "catalog:",
+    "axios": "catalog:",
     "i18next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

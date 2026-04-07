@@ -13,6 +13,7 @@
     "@j-admin/contracts": "workspace:*",
     "@j-admin/i18n": "workspace:*",
     "@j-admin/micro-core": "workspace:*",
+    "@j-admin/router": "workspace:*",
     "@j-admin/theme": "workspace:*",
     "@j-admin/ui": "workspace:*",
     "antd": "catalog:",

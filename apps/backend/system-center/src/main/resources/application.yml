@@ -1,0 +1,38 @@
+server:
+  port: 18083
+
+spring:
+  application:
+    name: system-center
+  config:
+    import: optional:nacos:${spring.application.name}.yml
+  cloud:
+    nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+jadmin:
+  security:
+    jwt:
+      issuer: j-admin
+      secret: ${JADMIN_JWT_SECRET:j-admin-dev-secret-key-j-admin-dev-secret-key}

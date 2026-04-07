@@ -12,9 +12,16 @@ import {
   Typography,
 } from 'antd';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+} from 'react-router-dom';
 
 import { defaultUserStub, type ShellBridgeSnapshot } from '@j-admin/contracts';
+import { userCenterRoutePaths } from '@j-admin/router';
 import {
   addMicroAppDataListener,
   dispatchToShell,
@@ -36,7 +43,9 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
   const { t } = useTranslation(['common', 'user']);
   const embedded = isMicroAppEnvironment();
   const navigate = useNavigate();
-  const [bridge, setBridge] = useState<ShellBridgeSnapshot>(() => getMicroAppData() ?? fallbackBridge);
+  const [bridge, setBridge] = useState<ShellBridgeSnapshot>(
+    () => getMicroAppData() ?? fallbackBridge,
+  );
 
   useEffect(() => {
     const unsubscribe = addMicroAppDataListener<ShellBridgeSnapshot>((data) => {
@@ -57,12 +66,15 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
         <div className="child-stack">
           <section className="child-hero">
             <Space orientation="vertical" size={8}>
-              <StatusTag>{embedded ? t('common:embedded') : t('common:standalone')}</StatusTag>
+              <StatusTag>
+                {embedded ? t('common:embedded') : t('common:standalone')}
+              </StatusTag>
               <Typography.Title level={2} style={{ margin: 0 }}>
                 {t('user:title')}
               </Typography.Title>
               <Typography.Text>
-                这个子应用验证 `micro-app` 路由前缀、主题同步、语言切换以及子应用向基座的事件回传。
+                这个子应用验证 `micro-app`
+                路由前缀、主题同步、语言切换以及子应用向基座的事件回传。
               </Typography.Text>
               <Space>
                 <Button
@@ -82,7 +94,10 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
                 <Button href="http://localhost:7101" target="_blank">
                   Open standalone
                 </Button>
-                <Button type="link" onClick={() => navigate('/details')}>
+                <Button
+                  type="link"
+                  onClick={() => navigate(userCenterRoutePaths.details)}
+                >
                   {t('user:details')}
                 </Button>
               </Space>
@@ -91,9 +106,12 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
 
           <Routes>
             <Route
-              path="/overview"
+              path={userCenterRoutePaths.overview}
               element={
-                <PageSurface title={t('user:overview')} extra={<StatusTag>{bridge.language}</StatusTag>}>
+                <PageSurface
+                  title={t('user:overview')}
+                  extra={<StatusTag>{bridge.language}</StatusTag>}
+                >
                   <Space size={16} wrap>
                     <Card>
                       <Statistic title="Teams" value={24} />
@@ -106,7 +124,9 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
                     </Card>
                   </Space>
                   <Descriptions column={1} bordered>
-                    <Descriptions.Item label="User">{bridge.userStub.name}</Descriptions.Item>
+                    <Descriptions.Item label="User">
+                      {bridge.userStub.name}
+                    </Descriptions.Item>
                     <Descriptions.Item label="Permissions">
                       {bridge.permissions.join(', ')}
                     </Descriptions.Item>
@@ -115,7 +135,7 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
               }
             />
             <Route
-              path="/details"
+              path={userCenterRoutePaths.details}
               element={
                 <PageSurface title={t('user:details')}>
                   <Alert
@@ -127,7 +147,10 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
                 </PageSurface>
               }
             />
-            <Route path="*" element={<Navigate to="/overview" replace />} />
+            <Route
+              path="*"
+              element={<Navigate to={userCenterRoutePaths.overview} replace />}
+            />
           </Routes>
         </div>
       </div>
@@ -138,7 +161,9 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
 export function App({ i18n }: { i18n: I18nInstance }) {
   return (
     <I18nextProvider i18n={i18n}>
-      <BrowserRouter basename={isMicroAppEnvironment() ? getMicroAppBaseRoute() : '/'}>
+      <BrowserRouter
+        basename={isMicroAppEnvironment() ? getMicroAppBaseRoute() : '/'}
+      >
         <UserWorkspace i18n={i18n} />
       </BrowserRouter>
     </I18nextProvider>

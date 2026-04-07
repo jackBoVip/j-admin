@@ -3,3 +3,7 @@ node_modules
 dist
 coverage
 .DS_Store
+apps/backend/.env.local
+apps/backend/.run/
+apps/backend/.mvn/repository/
+apps/backend/**/target/

@@ -10,6 +10,7 @@ import { Card, Space, Tag, Typography } from 'antd';
 /**
  * 左上角品牌展示：主标题「j-admin」与副标题。
  * @param props.subtitle - 副标题文案
+ * @returns 品牌标识组件
  */
 export function BrandMark({ subtitle }: { subtitle: string }) {
   return (
@@ -27,6 +28,7 @@ export function BrandMark({ subtitle }: { subtitle: string }) {
  * @param props.title - 卡片标题
  * @param props.extra - 标题右侧附加内容
  * @param props.children - 卡片主体
+ * @returns 页面内容卡片组件
  */
 export function PageSurface({
   title,
@@ -52,6 +54,7 @@ export function PageSurface({
 /**
  * 圆角蓝色状态/说明用标签。
  * @param props.children - 标签内文本或节点
+ * @returns 状态标签组件
  */
 export function StatusTag({ children }: PropsWithChildren) {
   return (

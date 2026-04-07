@@ -8,6 +8,7 @@ import type {
 } from '@j-admin/contracts';
 import type { MicroAppMessage } from '@j-admin/micro-core';
 import { appDefinitions } from '@j-admin/router';
+import { dashboardTabKey } from '@j-admin/store';
 
 const DashboardPage = lazy(async () => {
   const module = await import('@/pages/dashboard-page');
@@ -31,6 +32,7 @@ interface RoutesViewProps {
   manifestRegistry: Record<string, AppManifest>;
   hostData: BridgeSnapshot;
   lastMessage: MicroAppMessage | undefined;
+  tabsReloadVersionByKey: Record<string, number>;
   onMessageChange: (message: MicroAppMessage | undefined) => void;
 }
 
@@ -38,6 +40,7 @@ export function RoutesView({
   manifestRegistry,
   hostData,
   lastMessage,
+  tabsReloadVersionByKey,
   onMessageChange,
 }: RoutesViewProps) {
   return (
@@ -47,12 +50,16 @@ export function RoutesView({
         path="/dashboard"
         element={
           <Suspense fallback={<RouteFallback />}>
-            <DashboardPage lastMessage={lastMessage} />
+            <DashboardPage
+              key={`${dashboardTabKey}:${tabsReloadVersionByKey[dashboardTabKey] ?? 0}`}
+              lastMessage={lastMessage}
+            />
           </Suspense>
         }
       />
       {appDefinitions.map((definition) => {
         const manifest = manifestRegistry[definition.name];
+        const reloadVersion = tabsReloadVersionByKey[definition.name] ?? 0;
 
         return (
           <Route
@@ -61,8 +68,10 @@ export function RoutesView({
             element={
               <Suspense fallback={<RouteFallback embedded />}>
                 <MicroAppPage
+                  key={`${definition.name}:${reloadVersion}`}
                   manifest={manifest}
                   hostData={hostData}
+                  reloadVersion={reloadVersion}
                   onMessageChange={onMessageChange}
                 />
               </Suspense>

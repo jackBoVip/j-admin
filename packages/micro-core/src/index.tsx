@@ -9,6 +9,7 @@ import { createElement, type ReactNode } from 'react';
 
 import type { AppManifest, ShellBridgeSnapshot } from '@j-admin/contracts';
 
+/** micro-app 是否已完成启动的内部标记。 */
 let started = false;
 
 /** 在子应用 iframe/沙箱中扩展后的 `window` 类型（micro-app 注入字段）。 */
@@ -18,7 +19,10 @@ type MicroAppWindow = Window & {
   microApp?: {
     getData: () => unknown;
     dispatch: (data: unknown) => void;
-    addDataListener: (listener: (data: unknown) => void, autoTrigger?: boolean) => void;
+    addDataListener: (
+      listener: (data: unknown) => void,
+      autoTrigger?: boolean,
+    ) => void;
     removeDataListener: (listener: (data: unknown) => void) => void;
   };
 };
@@ -60,10 +64,13 @@ export function startMicroApp() {
  * @param manifests - {@link AppManifest} 列表
  */
 export function registerMicroApps(manifests: AppManifest[]) {
-  return manifests.reduce<Record<string, AppManifest>>((accumulator, manifest) => {
-    accumulator[manifest.name] = manifest;
-    return accumulator;
-  }, {});
+  return manifests.reduce<Record<string, AppManifest>>(
+    (accumulator, manifest) => {
+      accumulator[manifest.name] = manifest;
+      return accumulator;
+    },
+    {},
+  );
 }
 
 /**
@@ -85,7 +92,10 @@ export function emitBridgeEvent<T = unknown>(type: string, payload: T) {
  * @param listener - 收到 `detail` 时的回调
  * @returns 取消监听的函数
  */
-export function onBridgeEvent<T = unknown>(type: string, listener: (payload: T) => void) {
+export function onBridgeEvent<T = unknown>(
+  type: string,
+  listener: (payload: T) => void,
+) {
   const handler = (event: Event) => {
     listener((event as CustomEvent<T>).detail);
   };

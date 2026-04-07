@@ -9,17 +9,20 @@ import { type MicroAppMessage, MicroAppContainer } from '@j-admin/micro-core';
 interface MicroAppPageProps {
   manifest: AppManifest;
   hostData: BridgeSnapshot;
+  reloadVersion: number;
   onMessageChange: (message: MicroAppMessage | undefined) => void;
 }
 
 export function MicroAppPage({
   manifest,
   hostData,
+  reloadVersion,
   onMessageChange,
 }: MicroAppPageProps) {
   return (
     <Card className="micro-app-host">
       <MicroAppContainer
+        key={`${manifest.name}:${reloadVersion}`}
         manifest={manifest}
         data={hostData}
         onDataChange={onMessageChange}
