@@ -18,6 +18,10 @@ import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
+/**
+ * 在网关层校验会话是否已被吊销。
+ */
+
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class RevokedSessionWebFilter implements WebFilter {
@@ -40,6 +44,14 @@ public class RevokedSessionWebFilter implements WebFilter {
     this.jwtDecoder = jwtDecoder;
     this.redisTemplate = redisTemplate;
   }
+
+  /**
+   * 拦截请求并校验访问令牌对应会话状态。
+   *
+   * @param exchange 当前请求上下文
+   * @param chain 过滤器链
+   * @return 过滤处理结果
+   */
 
   @Override
   public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {

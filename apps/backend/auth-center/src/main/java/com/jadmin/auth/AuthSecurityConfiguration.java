@@ -19,6 +19,10 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * 认证中心子应用的安全过滤链与令牌签发配置。
+ */
+
 @Configuration
 @Import(CommonSecurityConfiguration.class)
 public class AuthSecurityConfiguration {

@@ -1,3 +1,6 @@
+/**
+ * @file 偏好设置抽屉组件。用于展示并重置主题、布局与通知/账号相关设置。
+ */
 import { useEffect, useRef, useState } from 'react';
 
 import { CloseOutlined, ReloadOutlined } from '@ant-design/icons';
@@ -13,11 +16,20 @@ import { PreferenceSwitchRow } from './preference-switch-row';
 import { PreferencesSection } from './preferences-section';
 import { ThemePresetGrid } from './theme-preset-grid';
 
+/** 偏好设置抽屉属性。 */
 interface PreferencesDrawerProps {
+  /** 抽屉是否打开。 */
   open: boolean;
+  /** 关闭抽屉的回调。 */
   onClose: () => void;
 }
 
+/**
+ * 偏好设置抽屉。
+ * @param open - 抽屉是否打开。
+ * @param onClose - 关闭抽屉回调。
+ * @returns 渲染后的偏好抽屉 UI。
+ */
 export function PreferencesDrawer({ open, onClose }: PreferencesDrawerProps) {
   const { t } = useTranslation(['preferences']);
   const resetSpinTimeoutRef = useRef<number | undefined>(undefined);

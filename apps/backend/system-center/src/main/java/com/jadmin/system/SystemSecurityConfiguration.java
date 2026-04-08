@@ -9,6 +9,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * 系统子应用的资源访问安全策略配置。
+ */
+
 @Configuration
 @Import(CommonSecurityConfiguration.class)
 public class SystemSecurityConfiguration {

@@ -1,3 +1,6 @@
+/**
+ * @file 布局预设预览网格组件。展示不同布局预设的缩略图并支持选择。
+ */
 import type { CSSProperties } from 'react';
 
 import { CheckCircleFilled } from '@ant-design/icons';
@@ -13,9 +16,13 @@ import { themePresets } from '@j-admin/theme';
 
 import { layoutPresetRegistry } from '@/components/layout/layout-presets';
 
+/** 布局预设预览网格属性。 */
 interface LayoutPresetPreviewGridProps {
+  /** 当前选择的布局预设。 */
   value: LayoutPreset;
+  /** 用于渲染预览颜色的主题名称。 */
   theme: ThemeName;
+  /** 选择布局预设后的回调。 */
   onChange: (layoutPreset: LayoutPreset) => void;
 }
 
@@ -322,6 +329,13 @@ function LayoutPresetThumbnail({
   );
 }
 
+/**
+ * 布局预设预览网格。
+ * @param value - 当前选择的布局预设。
+ * @param theme - 当前主题名称，用于计算预览配色。
+ * @param onChange - 点击某个预设时触发的回调。
+ * @returns 渲染后的布局预设选择网格 UI。
+ */
 export function LayoutPresetPreviewGrid({
   value,
   theme,

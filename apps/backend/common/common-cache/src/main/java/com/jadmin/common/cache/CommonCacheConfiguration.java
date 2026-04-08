@@ -12,6 +12,10 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.PatternTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 
+/**
+ * 装配缓存基座所需的执行器、策略与监听器。
+ */
+
 @Configuration
 public class CommonCacheConfiguration {
 
@@ -36,6 +40,13 @@ public class CommonCacheConfiguration {
   }
 
   static final class LoggingEvictionListener implements MessageListener {
+    /**
+     * 记录收到的缓存失效广播消息。
+     *
+     * @param message Redis 消息体
+     * @param pattern 订阅模式
+     */
+
     @Override
     public void onMessage(Message message, byte[] pattern) {
       log.debug("Received cache eviction message: {}", message.toString());

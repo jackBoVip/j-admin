@@ -14,6 +14,10 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Component;
 
+/**
+ * 负责认证子应用访问令牌与刷新令牌的签发策略。
+ */
+
 @Component
 public class JwtTokenService {
 
@@ -30,6 +34,14 @@ public class JwtTokenService {
     this.jwsHeader = jwsHeader;
     this.jwtSecurityProperties = jwtSecurityProperties;
   }
+
+  /**
+   * 基于会话快照签发访问令牌与刷新令牌。
+   *
+   * @param session 认证会话
+   * @param tokenVersion 令牌版本号
+   * @return 新签发的令牌集合
+   */
 
   public AuthTokens issueTokens(AuthSession session, long tokenVersion) {
     Instant issuedAt = Instant.now();
@@ -59,6 +71,12 @@ public class JwtTokenService {
         expiresAt.toString()
     );
   }
+
+  /**
+   * 返回刷新令牌有效期。
+   *
+   * @return 刷新令牌有效期
+   */
 
   public Duration refreshTokenTtl() {
     return Duration.ofDays(jwtSecurityProperties.getRefreshTokenTtlDays());

@@ -1,3 +1,6 @@
+/**
+ * @file 拼图验证码组件。用于滑块校验并在成功后触发回调。
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CheckCircleFilled, ReloadOutlined } from '@ant-design/icons';
@@ -11,9 +14,12 @@ import {
   verifyCaptchaChallenge,
 } from '@/services/auth-service';
 
+/** 默认拼图画布宽度（未返回挑战时的兜底值）。 */
 const defaultChallengeWidth = 320;
+/** 默认拼图块大小（未返回挑战时的兜底值）。 */
 const defaultPieceSize = 54;
 
+/** 拼图验证码组件的属性。 */
 interface PuzzleCaptchaProps {
   loading?: boolean;
   onVerified: (challengeId: string) => void | Promise<void>;
@@ -71,6 +77,12 @@ function PuzzlePiece({
   );
 }
 
+/**
+ * 拼图验证码组件。
+ * @param loading - 外部加载状态；为真时会禁用交互并显示对应提示。
+ * @param onVerified - 验证通过后的回调，参数为 `challengeId`。
+ * @returns 渲染后的验证码 UI。
+ */
 export function PuzzleCaptcha({
   loading = false,
   onVerified,

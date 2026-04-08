@@ -1,5 +1,11 @@
+/**
+ * @file 布局预设注册表。定义不同布局模式的渲染配置。
+ */
 import type { LayoutPreset } from '@j-admin/contracts';
 
+/**
+ * 布局预设配置定义。
+ */
 export interface LayoutPresetDefinition {
   key: LayoutPreset;
   headerMode: 'top' | 'none';
@@ -20,6 +26,9 @@ export interface LayoutPresetDefinition {
   siderUtilities: boolean;
 }
 
+/**
+ * 布局预设注册表：`LayoutPreset` -> `LayoutPresetDefinition`。
+ */
 export const layoutPresetRegistry: Record<
   LayoutPreset,
   LayoutPresetDefinition

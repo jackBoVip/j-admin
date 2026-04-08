@@ -1,3 +1,6 @@
+/**
+ * @file 侧边栏组件。根据权限渲染导航菜单，并可选展示实用工具与用户入口。
+ */
 import { ApartmentOutlined } from '@ant-design/icons';
 
 import type { PermissionKey } from '@j-admin/contracts';
@@ -7,16 +10,35 @@ import { HeaderTools } from './header-tools';
 import { NavigationMenu } from './menu';
 import { UserChip } from './user-chip';
 
+/** 侧边栏属性。 */
 interface SidebarProps {
+  /** 当前用户权限码集合。 */
   permissions: PermissionKey[];
+  /** 当前选中的菜单 key。 */
   selectedKey: string | undefined;
+  /** 点击菜单项后的导航回调。 */
   onNavigate: (path: string) => void;
+  /** 打开偏好设置抽屉回调。 */
   onOpenPreferences: () => void;
+  /** 是否折叠侧边栏（可选）。 */
   collapsed?: boolean;
+  /** 是否展示侧边栏的工具区域（可选）。 */
   showUtilities?: boolean;
+  /** 自定义 className（可选）。 */
   className?: string;
 }
 
+/**
+ * 侧边栏。
+ * @param permissions - 当前用户权限码集合。
+ * @param selectedKey - 当前选中的菜单 key。
+ * @param onNavigate - 菜单点击后的导航回调。
+ * @param onOpenPreferences - 打开偏好设置回调。
+ * @param collapsed - 是否折叠（可选）。
+ * @param showUtilities - 是否展示工具区（可选）。
+ * @param className - 额外 className（可选）。
+ * @returns 渲染后的侧边栏 UI。
+ */
 export function Sidebar({
   permissions,
   selectedKey,

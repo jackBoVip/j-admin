@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Objects;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+/**
+ * 表示当前会话中的认证用户快照。
+ */
+
 public record CurrentUser(
     String userId,
     String account,
@@ -19,6 +23,13 @@ public record CurrentUser(
     roles = List.copyOf(roles);
     permissions = List.copyOf(permissions);
   }
+
+  /**
+   * 从 JWT 令牌声明构建当前用户对象。
+   *
+   * @param jwt 已通过校验的 JWT 令牌
+   * @return 当前用户对象
+   */
 
   @SuppressWarnings("unchecked")
   public static CurrentUser fromJwt(Jwt jwt) {

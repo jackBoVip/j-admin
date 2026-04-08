@@ -1,3 +1,6 @@
+/**
+ * @file 认证布局组件。用于承载登录/注册等认证页面的统一壳结构。
+ */
 import type { PropsWithChildren } from 'react';
 
 import {
@@ -17,11 +20,21 @@ import {
 } from '@j-admin/contracts';
 import { useShellStore as useStore } from '@j-admin/store';
 
+/** 认证布局属性。 */
 interface AuthLayoutProps extends PropsWithChildren {
+  /** 页面标题。 */
   title: string;
+  /** 页面副标题。 */
   subtitle: string;
 }
 
+/**
+ * 认证页面布局组件。
+ * @param title - 页面标题。
+ * @param subtitle - 页面副标题。
+ * @param children - 布局中的认证页面主体内容。
+ * @returns 渲染后的认证布局 UI。
+ */
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   const { t } = useTranslation(['auth', 'common', 'preferences']);
   const theme = useStore((state) => state.theme);

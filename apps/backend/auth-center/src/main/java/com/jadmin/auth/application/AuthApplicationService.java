@@ -41,6 +41,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
+/**
+ * 编排认证子应用的登录、续签、登出与密码重置业务流程。
+ */
+
 @Service
 public class AuthApplicationService {
 
@@ -79,6 +83,12 @@ public class AuthApplicationService {
     this.passwordEncoder = passwordEncoder;
   }
 
+  /**
+   * 生成并保存滑块验证码挑战。
+   *
+   * @return 验证码挑战
+   */
+
   public CaptchaChallenge requestCaptchaChallenge() {
     CaptchaChallenge challenge = new CaptchaChallenge(
         "captcha-" + UUID.randomUUID(),
@@ -94,6 +104,13 @@ public class AuthApplicationService {
     captchaStore.save(challenge);
     return challenge;
   }
+
+  /**
+   * 校验滑块验证码并更新挑战状态。
+   *
+   * @param request 验证码校验请求
+   * @return 验证码校验结果
+   */
 
   public CaptchaVerifyResult verifyCaptcha(CaptchaVerifyRequest request) {
     CaptchaChallenge challenge = captchaStore.find(request.challengeId());
@@ -116,6 +133,13 @@ public class AuthApplicationService {
     captchaStore.save(next);
     return new CaptchaVerifyResult(next, verified);
   }
+
+  /**
+   * 验证账号凭据并创建认证会话。
+   *
+   * @param request 登录请求
+   * @return 登录结果
+   */
 
   public LoginResponse login(LoginRequest request) {
     CaptchaChallenge challenge = captchaStore.find(request.captchaId());
@@ -141,6 +165,13 @@ public class AuthApplicationService {
     refreshTokenStore.store(tokens.refreshToken(), new RefreshSession(session, user.tokenVersion()), jwtTokenService.refreshTokenTtl());
     return new LoginResponse(session, tokens);
   }
+
+  /**
+   * 校验刷新令牌后签发新令牌。
+   *
+   * @param request 刷新令牌请求
+   * @return 刷新结果
+   */
 
   public RefreshTokenResponse refresh(RefreshTokenRequest request) {
     RefreshSession refreshSession = refreshTokenStore.find(request.refreshToken());
@@ -170,6 +201,13 @@ public class AuthApplicationService {
     return new RefreshTokenResponse(tokens);
   }
 
+  /**
+   * 将访问令牌声明转换为当前会话视图。
+   *
+   * @param jwt 当前访问令牌
+   * @return 当前用户响应
+   */
+
   public CurrentUserResponse currentUser(Jwt jwt) {
     CurrentUser currentUser = CurrentUser.fromJwt(jwt);
     AuthSession session = new AuthSession(
@@ -186,6 +224,13 @@ public class AuthApplicationService {
     return new CurrentUserResponse(session);
   }
 
+  /**
+   * 注销当前会话并按需失效刷新令牌。
+   *
+   * @param jwt 当前访问令牌
+   * @param request 注销请求
+   */
+
   public void logout(Jwt jwt, LogoutRequest request) {
     CurrentUser currentUser = CurrentUser.fromJwt(jwt);
     revokedSessionStore.revoke(currentUser.sessionId(), remainingTtl(jwt));
@@ -194,6 +239,12 @@ public class AuthApplicationService {
     }
   }
 
+  /**
+   * 使当前账号全部会话失效。
+   *
+   * @param jwt 当前访问令牌
+   */
+
   public void logoutAll(Jwt jwt) {
     CurrentUser currentUser = CurrentUser.fromJwt(jwt);
     authUserRepository.findByAccount(currentUser.account())
@@ -201,6 +252,13 @@ public class AuthApplicationService {
         .ifPresent(authUserRepository::save);
     revokedSessionStore.revoke(currentUser.sessionId(), remainingTtl(jwt));
   }
+
+  /**
+   * 生成并保存密码重置验证码。
+   *
+   * @param request 密码重置验证码请求
+   * @return 发送结果
+   */
 
   public PasswordResetCodeResponse sendPasswordResetCode(PasswordResetCodeRequest request) {
     AuthUser user = authUserRepository.findByAccount(normalizeAccount(request.account()))
@@ -214,6 +272,13 @@ public class AuthApplicationService {
     return new PasswordResetCodeResponse(user.account(), 60, "138****0000", DEMO_RESET_CODE);
   }
 
+  /**
+   * 校验密码重置验证码的有效性。
+   *
+   * @param request 密码重置验证码校验请求
+   * @return 校验结果
+   */
+
   public PasswordResetVerifyResponse verifyPasswordResetCode(PasswordResetVerifyRequest request) {
     AuthUser user = authUserRepository.findByAccount(normalizeAccount(request.account()))
         .orElseThrow(() -> AuthError.ACCOUNT_NOT_FOUND.exception());
@@ -225,6 +290,13 @@ public class AuthApplicationService {
 
     return new PasswordResetVerifyResponse(user.account());
   }
+
+  /**
+   * 校验验证码后更新账号密码并提升令牌版本。
+   *
+   * @param request 密码重置确认请求
+   * @return 重置结果
+   */
 
   public PasswordResetConfirmResponse confirmPasswordReset(PasswordResetConfirmRequest request) {
     PasswordResetVerifyResponse verified = verifyPasswordResetCode(

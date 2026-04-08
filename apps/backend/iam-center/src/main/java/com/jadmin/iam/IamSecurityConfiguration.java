@@ -9,6 +9,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.context.annotation.Bean;
 
+/**
+ * IAM 子应用的资源访问安全策略配置。
+ */
+
 @Configuration
 @Import(CommonSecurityConfiguration.class)
 public class IamSecurityConfiguration {

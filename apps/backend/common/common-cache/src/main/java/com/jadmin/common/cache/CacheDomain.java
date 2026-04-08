@@ -1,5 +1,9 @@
 package com.jadmin.common.cache;
 
+/**
+ * 定义缓存键所属的业务域。
+ */
+
 public enum CacheDomain {
   IAM_USER,
   IAM_MENUS,

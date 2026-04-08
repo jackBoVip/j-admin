@@ -1,3 +1,6 @@
+/**
+ * @file 鉴权相关的 HTTP 客户端与请求封装。
+ */
 import axios from 'axios';
 
 import type {
@@ -15,6 +18,7 @@ import { getLoginRedirectUrl } from '@/utils/auth-routing';
 
 const apiBaseURL = import.meta.env.VITE_API_BASE_URL?.trim() || undefined;
 
+/** 鉴权 API 路径配置。用于构建认证相关请求端点。 */
 export const authApiPaths = {
   captchaChallenge:
     import.meta.env.VITE_AUTH_CAPTCHA_CHALLENGE_PATH ??
@@ -37,6 +41,7 @@ export const authApiPaths = {
     '/auth/password-reset/confirm',
 } as const;
 
+/** IAM API 路径配置。用于构建菜单树等权限中心请求端点。 */
 export const iamApiPaths = {
   menusTree: import.meta.env.VITE_IAM_MENUS_TREE_PATH ?? '/iam/menus/tree',
 } as const;
@@ -45,6 +50,7 @@ const authRequester = axios.create({
   baseURL: apiBaseURL,
 });
 
+/** 鉴权失败时将浏览器重定向到登录页。 */
 function redirectToLogin() {
   if (typeof window === 'undefined') {
     return;
@@ -63,6 +69,7 @@ function redirectToLogin() {
   );
 }
 
+/** 封装鉴权流程的 HTTP 客户端实例。 */
 export const httpClient = createHttpClient({
   authPaths: authApiPaths,
   baseURL: apiBaseURL,
@@ -89,6 +96,11 @@ export const httpClient = createHttpClient({
   },
 });
 
+/**
+ * 获取当前登录用户信息。
+ * @returns 当前用户信息结果。
+ * @throws 请求失败时抛出错误。
+ */
 export async function fetchCurrentUser() {
   const { data } = await httpClient.get<CurrentUserResult>(
     authApiPaths.currentUser,
@@ -96,11 +108,21 @@ export async function fetchCurrentUser() {
   return data;
 }
 
+/**
+ * 获取权限中心菜单树。
+ * @returns 菜单节点列表。
+ * @throws 请求失败时抛出错误。
+ */
 export async function fetchMenuTree() {
   const { data } = await httpClient.get<MenuNode[]>(iamApiPaths.menusTree);
   return data;
 }
 
+/**
+ * 请求退出登录。
+ * @param payload - 退出登录请求体（可选）。
+ * @throws 请求失败时抛出错误。
+ */
 export async function requestLogout(payload?: LogoutPayload) {
   await httpClient.post<void>(authApiPaths.logout, payload);
 }

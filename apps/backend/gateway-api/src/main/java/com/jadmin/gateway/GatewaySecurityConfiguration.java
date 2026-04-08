@@ -7,6 +7,10 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 
+/**
+ * 配置网关子应用的安全过滤链策略。
+ */
+
 @Configuration
 public class GatewaySecurityConfiguration {
 

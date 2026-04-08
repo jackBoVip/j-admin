@@ -1,3 +1,6 @@
+/**
+ * @file 应用页头组件。展示面包屑导航、页头工具按钮与用户入口。
+ */
 import type { ReactNode } from 'react';
 
 import {
@@ -16,12 +19,17 @@ import { useShellStore as useStore } from '@j-admin/store';
 import { HeaderTools } from './header-tools';
 import { UserChip } from './user-chip';
 
+/** 页头属性。 */
 interface HeaderProps {
+  /** 打开偏好设置抽屉的回调。 */
   onOpenPreferences: () => void;
+  /** 页头左侧（或自定义触发器）渲染内容。 */
   leading?: ReactNode;
+  /** 当前激活菜单 key，用于确定面包屑标签与图标。 */
   currentKey?: string;
 }
 
+/** 图标映射：菜单 icon 名称到具体图标的映射表。 */
 const headerIconMap: Record<string, ReactNode> = {
   DashboardOutlined: <DashboardOutlined />,
   SettingOutlined: <SettingOutlined />,
@@ -49,6 +57,13 @@ function findMenuByKey(
   return undefined;
 }
 
+/**
+ * 页头组件。
+ * @param onOpenPreferences - 打开偏好设置抽屉回调。
+ * @param leading - 页头左侧自定义内容。
+ * @param currentKey - 当前激活菜单 key（用于计算面包屑）。
+ * @returns 渲染后的页头 UI。
+ */
 export function Header({
   onOpenPreferences,
   leading,

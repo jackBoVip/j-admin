@@ -1,3 +1,6 @@
+/**
+ * @file 布局壳组件。根据布局预设渲染侧边栏、页头与标签区域。
+ */
 import { useState, useSyncExternalStore, type PropsWithChildren } from 'react';
 
 import {
@@ -16,6 +19,7 @@ import { layoutPresetRegistry } from './layout-presets';
 import { Sidebar } from './sidebar';
 import { TabsBar } from './tabs';
 
+/** 响应式导航使用的媒体查询条件。 */
 const responsiveBreakpointQuery = '(max-width: 991px)';
 
 function getCompactViewportSnapshot() {
@@ -39,6 +43,7 @@ function subscribeToCompactViewport(listener: () => void) {
   };
 }
 
+/** 布局壳属性。 */
 interface LayoutShellProps extends PropsWithChildren {
   layoutPreset: LayoutPreset;
   permissions: PermissionKey[];
@@ -62,6 +67,19 @@ interface LayoutShellProps extends PropsWithChildren {
   onOpenPreferences: () => void;
 }
 
+/**
+ * 布局壳组件。
+ * @param layoutPreset - 当前布局预设 key。
+ * @param permissions - 权限码集合，用于控制可见菜单/导航项。
+ * @param activeKey - 当前激活的菜单/标签 key。
+ * @param tabs - 当前打开的标签列表。
+ * @param tabsMaximized - 标签是否处于最大化状态。
+ * @param onNavigate - 导航到指定路径的回调。
+ * @param onTabChange - 切换标签的回调。
+ * @param onOpenPreferences - 打开偏好设置的回调。
+ * @param children - 布局中展示的页面主体内容。
+ * @returns 渲染后的布局壳 UI。
+ */
 export function LayoutShell({
   layoutPreset,
   permissions,

@@ -1,3 +1,6 @@
+/**
+ * @file 应用启动入口。创建 i18n 并挂载根应用组件。
+ */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 

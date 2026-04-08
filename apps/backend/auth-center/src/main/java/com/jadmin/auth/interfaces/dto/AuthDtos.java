@@ -2,6 +2,10 @@ package com.jadmin.auth.interfaces.dto;
 
 import java.util.List;
 
+/**
+ * 归档认证子应用接口层使用的请求与响应 DTO。
+ */
+
 public final class AuthDtos {
 
   private AuthDtos() {

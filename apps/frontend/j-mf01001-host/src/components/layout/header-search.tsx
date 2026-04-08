@@ -1,3 +1,6 @@
+/**
+ * @file 页头搜索组件。提供全局菜单搜索、最近访问历史与键盘快捷键。
+ */
 import {
   useCallback,
   type ElementRef,
@@ -28,8 +31,10 @@ import { useNavigate } from 'react-router-dom';
 import { localMenuTree } from '@j-admin/router';
 import { useShellStore as useStore } from '@j-admin/store';
 
+/** 最近搜索记录在 `localStorage` 中的 key 前缀。 */
 const recentStorageKeyPrefix = 'j-admin:header-search-history';
 
+/** 搜索结果图标映射：menu icon 名称到对应的 Ant Design 图标。 */
 const searchResultIconMap = {
   DashboardOutlined,
   SettingOutlined,
@@ -37,6 +42,7 @@ const searchResultIconMap = {
   TeamOutlined,
 } as const;
 
+/** 搜索结果条目的数据结构。 */
 type SearchResultItem = {
   key: string;
   path: string;
@@ -144,6 +150,10 @@ function flattenMenuTree(
   });
 }
 
+/**
+ * 页头搜索组件。
+ * @returns 渲染后的页头搜索 UI。
+ */
 export function HeaderSearch() {
   const { t } = useTranslation(['common', 'menu', 'user', 'order', 'system']);
   const navigate = useNavigate();

@@ -1,3 +1,6 @@
+/**
+ * @file 标签栏组件。支持在多个子应用间切换标签，并提供上下文操作菜单。
+ */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import {
@@ -29,27 +32,47 @@ import {
   isProtectedTab,
 } from '@j-admin/store';
 
+/** 标签栏属性。 */
 interface TabsBarProps {
+  /** 当前激活标签 key。 */
   activeKey: string | undefined;
+  /** 当前打开的标签列表。 */
   tabs: TabItem[];
+  /** 标签栏方向。 */
   orientation?: 'horizontal' | 'vertical';
+  /** 自定义 className。 */
   className?: string;
+  /** 顶部/上下文标签是否最大化展示。 */
   tabsMaximized?: boolean;
+  /** 标签变更回调。 */
   onChange: (key: string) => void;
+  /** 关闭标签回调。 */
   onRemove: (key: string) => void;
+  /** 固定标签回调（可选）。 */
   onPin?: (key: string) => void;
+  /** 取消固定标签回调（可选）。 */
   onUnpin?: (key: string) => void;
+  /** 重新加载标签回调（可选）。 */
   onReload?: (key: string) => void;
+  /** 在新窗口打开标签回调（可选）。 */
   onOpenInNewWindow?: (key: string) => void;
+  /** 关闭当前标签左侧标签回调（可选）。 */
   onCloseLeft?: (key: string) => void;
+  /** 关闭当前标签右侧标签回调（可选）。 */
   onCloseRight?: (key: string) => void;
+  /** 关闭除当前标签外的其他标签回调（可选）。 */
   onCloseOthers?: (key: string) => void;
+  /** 关闭全部标签回调（可选）。 */
   onCloseAll?: () => void;
+  /** 最大化当前标签回调（可选）。 */
   onMaximize?: (key: string) => void;
+  /** 最小化当前标签回调（可选）。 */
   onMinimize?: (key: string) => void;
+  /** 切换“标签最大化/还原”状态回调（可选）。 */
   onToggleTabsMaximized?: () => void;
 }
 
+/** 标签 icon 映射：tab.icon 名称到具体图标。 */
 const tabIconMap: Record<string, ReactNode> = {
   DashboardOutlined: <DashboardOutlined />,
   SettingOutlined: <SettingOutlined />,
@@ -57,6 +80,28 @@ const tabIconMap: Record<string, ReactNode> = {
   TeamOutlined: <TeamOutlined />,
 };
 
+/**
+ * 标签栏组件。
+ * @param activeKey - 当前激活标签 key。
+ * @param tabs - 当前打开的标签列表。
+ * @param orientation - 布局方向（横向/纵向）。
+ * @param className - 额外的 className。
+ * @param tabsMaximized - 标签是否最大化。
+ * @param onChange - 切换标签回调。
+ * @param onRemove - 关闭标签回调。
+ * @param onPin - 固定标签回调（可选）。
+ * @param onUnpin - 取消固定标签回调（可选）。
+ * @param onReload - 重新加载标签回调（可选）。
+ * @param onOpenInNewWindow - 在新窗口打开标签回调（可选）。
+ * @param onCloseLeft - 关闭左侧标签回调（可选）。
+ * @param onCloseRight - 关闭右侧标签回调（可选）。
+ * @param onCloseOthers - 关闭其他标签回调（可选）。
+ * @param onCloseAll - 关闭全部标签回调（可选）。
+ * @param onMaximize - 最大化标签回调（可选）。
+ * @param onMinimize - 最小化标签回调（可选）。
+ * @param onToggleTabsMaximized - 切换最大化状态回调（可选）。
+ * @returns 渲染后的标签栏 UI。
+ */
 export function TabsBar({
   activeKey,
   tabs,

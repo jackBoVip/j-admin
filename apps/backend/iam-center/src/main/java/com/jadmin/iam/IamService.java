@@ -14,6 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
+/**
+ * 提供 IAM 菜单与权限查询，并维护相关缓存失效。
+ */
+
 @Service
 public class IamService {
 
@@ -35,6 +39,13 @@ public class IamService {
     this.currentUserCodec = cacheCodecFactory.forType(CurrentUser.class);
   }
 
+  /**
+   * 返回当前会话可见的菜单树，优先命中缓存。
+   *
+   * @param currentUser 当前会话用户
+   * @return 菜单树
+   */
+
   public List<MenuNode> menuTree(CurrentUser currentUser) {
     return redisCacheSupport.getOrLoad(
         menuTreeKey(currentUser),
@@ -42,12 +53,25 @@ public class IamService {
     );
   }
 
+  /**
+   * 返回当前会话权限集合，优先命中缓存。
+   *
+   * @param currentUser 当前会话用户
+   * @return 权限集合
+   */
+
   public List<String> currentPermissions(CurrentUser currentUser) {
     return redisCacheSupport.getOrLoad(
         permissionKey(currentUser),
         currentUser::permissions
     );
   }
+
+  /**
+   * 发布当前用户相关缓存的失效事件。
+   *
+   * @param currentUser 当前会话用户
+   */
 
   public void evictCurrentUser(CurrentUser currentUser) {
     cacheEvictionPublisher.evictAllKeys(List.of(

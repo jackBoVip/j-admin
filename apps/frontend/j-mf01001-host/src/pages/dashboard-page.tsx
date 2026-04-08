@@ -1,13 +1,23 @@
+/**
+ * @file Dashboard 页面组件。展示主机准备状态与子应用最新消息。
+ */
 import { Badge, Card, Col, Row, Space, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import type { MicroAppMessage } from '@j-admin/micro-core';
 import { PageSurface, StatusTag } from '@j-admin/ui';
 
+/** Dashboard 页属性。 */
 interface DashboardPageProps {
+  /** 子应用通过桥接通道上报的最新消息。 */
   lastMessage: MicroAppMessage | undefined;
 }
 
+/**
+ * Dashboard 页。
+ * @param lastMessage - 子应用最新消息（可能为 `undefined`）。
+ * @returns 渲染结果。
+ */
 export function DashboardPage({ lastMessage }: DashboardPageProps) {
   const { t } = useTranslation(['common', 'menu']);
 

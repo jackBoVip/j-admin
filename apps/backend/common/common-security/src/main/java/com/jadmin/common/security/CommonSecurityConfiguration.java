@@ -10,6 +10,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
+/**
+ * 提供各子应用共享的 JWT 安全基础配置。
+ */
+
 @Configuration
 @EnableConfigurationProperties(JwtSecurityProperties.class)
 public class CommonSecurityConfiguration {

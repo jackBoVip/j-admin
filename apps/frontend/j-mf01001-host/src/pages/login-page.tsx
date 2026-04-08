@@ -1,3 +1,6 @@
+/**
+ * @file 登录页面组件。支持密码登录与第三方扫码登录。
+ */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { FormProps } from 'antd';
@@ -40,24 +43,32 @@ import {
 } from '@/services/auth-service';
 import { normalizeRedirectTarget } from '@/utils/auth-routing';
 
+/** 第三方登录提供方的集合（不包含密码登录）。 */
 type ThirdPartyProvider = Exclude<AuthProvider, 'password'>;
 
+/** 登录表单的值结构。 */
 interface LoginFormValues {
   account: string;
   password: string;
   remember: boolean;
 }
 
+/** 通过验证码后待提交的登录值结构。 */
 interface PendingLoginValues extends LoginFormValues {
   account: string;
 }
 
+/** 第三方登录方式对应的图标映射。 */
 const providerIconMap = {
   wechat: <WechatOutlined />,
   dingtalk: <DingdingOutlined />,
   feishu: <MessageOutlined />,
 } satisfies Record<ThirdPartyProvider, ReactNode>;
 
+/**
+ * 登录页。
+ * @returns 渲染后的登录页面 UI。
+ */
 export function LoginPage() {
   const { t } = useTranslation(['auth']);
   const navigate = useNavigate();

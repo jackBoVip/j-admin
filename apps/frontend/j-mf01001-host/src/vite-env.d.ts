@@ -1,5 +1,10 @@
 /// <reference types="vite/client" />
 
+/**
+ * @file Vite 环境变量类型声明。
+ */
+
+/** Vite 注入到 `import.meta.env` 的环境变量类型。 */
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
   readonly VITE_AUTH_CAPTCHA_CHALLENGE_PATH?: string;
@@ -17,6 +22,7 @@ interface ImportMetaEnv {
   readonly VITE_MF01110_SYSTEM_ADMIN_ENTRY?: string;
 }
 
+/** `import.meta` 对象的类型声明。 */
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

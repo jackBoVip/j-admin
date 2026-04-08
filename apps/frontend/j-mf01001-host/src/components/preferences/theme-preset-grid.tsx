@@ -1,3 +1,6 @@
+/**
+ * @file 主题预设网格组件。展示主题卡片并支持切换。
+ */
 import type { CSSProperties } from 'react';
 
 import { CheckCircleFilled } from '@ant-design/icons';
@@ -7,11 +10,20 @@ import { useTranslation } from 'react-i18next';
 import { themeNames, type ThemeName } from '@j-admin/contracts';
 import { themePresets } from '@j-admin/theme';
 
+/** 主题预设网格属性。 */
 interface ThemePresetGridProps {
+  /** 当前选中的主题名称。 */
   value: ThemeName;
+  /** 选择主题后的回调。 */
   onChange: (theme: ThemeName) => void;
 }
 
+/**
+ * 主题预设网格。
+ * @param value - 当前选中的主题。
+ * @param onChange - 选择主题后的回调。
+ * @returns 渲染后的主题选择 UI。
+ */
 export function ThemePresetGrid({ value, onChange }: ThemePresetGridProps) {
   const { t } = useTranslation(['preferences']);
 

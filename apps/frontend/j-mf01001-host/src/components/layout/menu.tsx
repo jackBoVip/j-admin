@@ -1,3 +1,6 @@
+/**
+ * @file 导航菜单组件。根据权限与路由信息渲染菜单项，并支持点击导航。
+ */
 import type { ReactNode } from 'react';
 
 import {
@@ -13,6 +16,7 @@ import type { MenuNode, PermissionKey } from '@j-admin/contracts';
 import { localMenuTree } from '@j-admin/router';
 import { useShellStore as useStore } from '@j-admin/store';
 
+/** 图标映射：菜单 icon 名称到具体图标渲染节点。 */
 const iconMap: Record<string, ReactNode> = {
   DashboardOutlined: <DashboardOutlined />,
   SettingOutlined: <SettingOutlined />,
@@ -65,6 +69,7 @@ function toMenuItem(
   };
 }
 
+/** 导航菜单属性。 */
 interface NavigationMenuProps {
   permissions: PermissionKey[];
   selectedKey: string | undefined;
@@ -74,6 +79,16 @@ interface NavigationMenuProps {
   className?: string;
 }
 
+/**
+ * 导航菜单。
+ * @param permissions - 当前用户权限码列表，用于过滤可见菜单。
+ * @param selectedKey - 当前选中菜单 key。
+ * @param onNavigate - 点击菜单项后的导航回调。
+ * @param mode - 菜单布局模式（inline 或 horizontal）。
+ * @param collapsed - 是否处于折叠状态（影响 inline 菜单展示）。
+ * @param className - 额外的 className。
+ * @returns 渲染后的导航菜单 UI。
+ */
 export function NavigationMenu({
   permissions,
   selectedKey,

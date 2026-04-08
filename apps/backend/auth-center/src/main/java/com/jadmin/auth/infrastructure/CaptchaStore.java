@@ -10,6 +10,10 @@ import com.jadmin.common.cache.codec.CacheCodecFactory;
 import com.jadmin.common.cache.codec.CachePayloadCodec;
 import org.springframework.stereotype.Component;
 
+/**
+ * 管理验证码挑战在缓存中的读写。
+ */
+
 @Component
 public class CaptchaStore {
 
@@ -21,9 +25,22 @@ public class CaptchaStore {
     this.codec = cacheCodecFactory.forType(CaptchaChallenge.class);
   }
 
+  /**
+   * 保存验证码挑战。
+   *
+   * @param challenge 验证码挑战
+   */
+
   public void save(CaptchaChallenge challenge) {
     redisCacheSupport.put(cacheKey(challenge.id()), challenge);
   }
+
+  /**
+   * 按挑战ID查询验证码挑战。
+   *
+   * @param challengeId 验证码挑战ID
+   * @return 验证码挑战，不存在时返回 {@code null}
+   */
 
   public CaptchaChallenge find(String challengeId) {
     if (challengeId == null || challengeId.isBlank()) {

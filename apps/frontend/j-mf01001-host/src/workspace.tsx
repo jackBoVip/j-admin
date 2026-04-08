@@ -1,3 +1,6 @@
+/**
+ * @file 宿主工作台页面组件。负责布局、标签与子应用启动/消息分发。
+ */
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
@@ -24,11 +27,13 @@ import { RoutesView } from '@/components/layout/routes';
 import { microAppEntries } from '@/config/entries';
 import { loadShellContext } from '@/services/shell-service';
 
+/** 偏好设置抽屉的懒加载组件。 */
 const PreferencesDrawer = lazy(async () => {
   const module = await import('@/components/preferences/preferences-drawer');
   return { default: module.PreferencesDrawer };
 });
 
+/** 将当前路径映射为菜单/标签的激活 key。 */
 function resolveActiveMenuKey(pathname: string) {
   if (pathname === '/dashboard') {
     return 'dashboard';
@@ -39,6 +44,10 @@ function resolveActiveMenuKey(pathname: string) {
   )?.name;
 }
 
+/**
+ * 宿主工作台页面。
+ * @returns 渲染后的工作台 UI。
+ */
 export function Workspace() {
   const manifests = useMemo(() => createAppManifests(microAppEntries), []);
   const manifestRegistry = useMemo<Record<string, AppManifest>>(

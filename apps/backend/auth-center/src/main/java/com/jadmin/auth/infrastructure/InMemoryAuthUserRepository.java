@@ -8,8 +8,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+/**
+ * 提供认证用户的内存仓储实现，仅用于示例与本地运行。
+ */
+
 @Component
 public class InMemoryAuthUserRepository {
+
+  /**
+   * 默认租户ID。
+   */
 
   public static final String DEFAULT_TENANT_ID = "tenant-default";
 
@@ -32,9 +40,22 @@ public class InMemoryAuthUserRepository {
     ));
   }
 
+  /**
+   * 按账号查询认证用户。
+   *
+   * @param account 账号
+   * @return 认证用户
+   */
+
   public Optional<AuthUser> findByAccount(String account) {
     return Optional.ofNullable(usersByAccount.get(account));
   }
+
+  /**
+   * 保存认证用户快照。
+   *
+   * @param user 认证用户
+   */
 
   public void save(AuthUser user) {
     usersByAccount.put(user.account(), user);

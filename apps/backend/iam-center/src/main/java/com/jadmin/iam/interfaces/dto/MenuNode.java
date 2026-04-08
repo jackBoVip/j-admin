@@ -2,6 +2,10 @@ package com.jadmin.iam.interfaces.dto;
 
 import java.util.List;
 
+/**
+ * 表示前端菜单树中的节点定义。
+ */
+
 public record MenuNode(
     String key,
     String path,

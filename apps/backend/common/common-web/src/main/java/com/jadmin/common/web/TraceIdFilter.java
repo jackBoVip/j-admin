@@ -12,9 +12,17 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * 为每个请求注入并透传追踪ID。
+ */
+
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class TraceIdFilter extends OncePerRequestFilter {
+
+  /**
+   * 追踪ID请求头名称。
+   */
 
   public static final String TRACE_ID_HEADER = "X-Trace-Id";
 

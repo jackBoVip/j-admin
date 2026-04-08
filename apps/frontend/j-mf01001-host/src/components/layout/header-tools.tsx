@@ -1,3 +1,6 @@
+/**
+ * @file 页头工具栏组件。提供搜索、偏好设置、全屏与通知入口。
+ */
 import {
   BellOutlined,
   FullscreenOutlined,
@@ -10,11 +13,20 @@ import { useShellStore as useStore } from '@j-admin/store';
 
 import { HeaderSearch } from './header-search';
 
+/** 页头工具栏属性。 */
 interface HeaderToolsProps {
+  /** 打开偏好设置抽屉的回调。 */
   onOpenPreferences: () => void;
+  /** 自定义 className（可选）。 */
   className?: string;
 }
 
+/**
+ * 页头工具栏。
+ * @param onOpenPreferences - 打开偏好设置抽屉回调。
+ * @param className - 额外的 className（可选）。
+ * @returns 渲染后的页头工具栏 UI。
+ */
 export function HeaderTools({
   onOpenPreferences,
   className,

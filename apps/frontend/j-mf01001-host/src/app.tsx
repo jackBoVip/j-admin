@@ -1,3 +1,6 @@
+/**
+ * @file 应用入口与路由装配。负责鉴权分流、主题与 i18n 初始化。
+ */
 import { type PropsWithChildren, useEffect, useLayoutEffect } from 'react';
 
 import type { i18n as I18nInstance } from 'i18next';
@@ -22,6 +25,7 @@ import {
 } from '@/utils/auth-routing';
 import { Workspace } from '@/workspace';
 
+/** 受保护路由：需要登录会话时才渲染子路由。 */
 function ProtectedRoute({ children }: PropsWithChildren) {
   const location = useLocation();
   const authSession = useStore((state) => state.authSession);
@@ -42,6 +46,7 @@ function ProtectedRoute({ children }: PropsWithChildren) {
   return children;
 }
 
+/** 游客路由：已登录用户会重定向到目标页面。 */
 function GuestRoute({ children }: PropsWithChildren) {
   const location = useLocation();
   const authSession = useStore((state) => state.authSession);
@@ -55,6 +60,7 @@ function GuestRoute({ children }: PropsWithChildren) {
   return <Navigate to={normalizeRedirectTarget(redirect)} replace />;
 }
 
+/** 宿主应用路由配置：根据登录状态挂载页面组件。 */
 function HostAppRoutes({ i18n }: { i18n: I18nInstance }) {
   const theme = useStore((state) => state.theme);
   const language = useStore((state) => state.language);
@@ -101,6 +107,11 @@ function HostAppRoutes({ i18n }: { i18n: I18nInstance }) {
   );
 }
 
+/**
+ * 应用根组件。
+ * @param i18n - i18next 实例，用于驱动国际化。
+ * @returns 渲染后的应用根 UI。
+ */
 export function App({ i18n }: { i18n: I18nInstance }) {
   return (
     <I18nextProvider i18n={i18n}>

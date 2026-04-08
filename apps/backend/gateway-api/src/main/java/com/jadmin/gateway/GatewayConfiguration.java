@@ -15,6 +15,10 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
+/**
+ * 装配网关子应用所需的限流、JWT 与跨域能力。
+ */
+
 @Configuration
 public class GatewayConfiguration {
 

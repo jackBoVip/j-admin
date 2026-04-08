@@ -10,6 +10,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
+/**
+ * 提供基于 Redis 的缓存读写与重建控制能力。
+ */
+
 @Component
 public class RedisCacheSupport {
 
@@ -32,12 +36,27 @@ public class RedisCacheSupport {
     this.cacheBackoffPolicy = cacheBackoffPolicy;
   }
 
+  /**
+   * 读取缓存，未命中时按缓存模式触发加载回源。
+   *
+   * @param key 缓存键定义
+   * @param loader 回源加载函数
+   * @return 缓存值
+   */
+
   public <T> T getOrLoad(CacheKey<T> key, Supplier<T> loader) {
     return switch (key.mode()) {
       case PLAIN -> getOrLoadPlain(key, loader);
       case LOGICAL -> getOrLoadLogical(key, loader);
     };
   }
+
+  /**
+   * 写入缓存值，按缓存模式决定序列化与过期行为。
+   *
+   * @param key 缓存键定义
+   * @param value 待写入值
+   */
 
   public <T> void put(CacheKey<T> key, T value) {
     if (value == null) {
@@ -55,25 +74,64 @@ public class RedisCacheSupport {
     }
   }
 
+  /**
+   * 写入空值标记，避免缓存穿透。
+   *
+   * @param key 缓存键定义
+   */
+
   public void setNull(CacheKey<?> key) {
     redisTemplate.opsForValue().set(key.value(), NULL_MARKER, CacheTtlPolicy.NULL_VALUE.ttl());
   }
+
+  /**
+   * 判断指定 Redis 键是否存在。
+   *
+   * @param key Redis 键
+   * @return 是否存在
+   */
 
   public boolean exists(String key) {
     return Boolean.TRUE.equals(redisTemplate.hasKey(key));
   }
 
+  /**
+   * 判断指定缓存键定义对应的 Redis 键是否存在。
+   *
+   * @param key 缓存键定义
+   * @return 是否存在
+   */
+
   public boolean exists(CacheKey<?> key) {
     return exists(key.value());
   }
+
+  /**
+   * 删除指定 Redis 键。
+   *
+   * @param key Redis 键
+   */
 
   public void delete(String key) {
     redisTemplate.delete(key);
   }
 
+  /**
+   * 删除指定缓存键定义对应的 Redis 键。
+   *
+   * @param key 缓存键定义
+   */
+
   public void delete(CacheKey<?> key) {
     delete(key.value());
   }
+
+  /**
+   * 直接读取缓存值，不触发回源加载。
+   *
+   * @param key 缓存键定义
+   * @return 缓存值
+   */
 
   public <T> T read(CacheKey<T> key) {
     String cached = redisTemplate.opsForValue().get(key.value());

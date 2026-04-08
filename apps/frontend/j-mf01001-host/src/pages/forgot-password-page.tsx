@@ -1,3 +1,6 @@
+/**
+ * @file 找回密码页面组件。提供识别账号、校验验证码与重置密码流程。
+ */
 import { useEffect, useMemo, useState } from 'react';
 
 import type { FormProps } from 'antd';
@@ -25,15 +28,21 @@ import {
   verifyPasswordResetCode,
 } from '@/services/auth-service';
 
+/** 发送重置码所需的账号数据结构。 */
 interface IdentifyValues {
   account: string;
 }
 
+/** 重置密码表单的数据结构。 */
 interface ResetValues {
   password: string;
   confirmPassword: string;
 }
 
+/**
+ * 找回密码页。
+ * @returns 渲染后的找回密码页面 UI。
+ */
 export function ForgotPasswordPage() {
   const { t } = useTranslation(['auth']);
   const navigate = useNavigate();

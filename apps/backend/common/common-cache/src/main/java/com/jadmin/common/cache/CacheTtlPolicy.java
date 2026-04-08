@@ -3,6 +3,10 @@ package com.jadmin.common.cache;
 import java.time.Duration;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * 定义各缓存域默认 TTL 与抖动策略。
+ */
+
 public enum CacheTtlPolicy {
   IAM_USER(Duration.ofMinutes(5), true),
   IAM_MENUS(Duration.ofMinutes(10), true),
@@ -22,6 +26,12 @@ public enum CacheTtlPolicy {
     this.jitter = jitter;
   }
 
+  /**
+   * 返回当前策略的有效 TTL。
+   *
+   * @return TTL 时长
+   */
+
   public Duration ttl() {
     if (!jitter) {
       return baseTtl;
@@ -32,6 +42,12 @@ public enum CacheTtlPolicy {
     long delta = ThreadLocalRandom.current().nextLong(-bound, bound + 1);
     return Duration.ofSeconds(Math.max(1, seconds + delta));
   }
+
+  /**
+   * 返回当前策略的基础 TTL（未加抖动）。
+   *
+   * @return 基础 TTL
+   */
 
   public Duration baseTtl() {
     return baseTtl;
