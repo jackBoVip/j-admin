@@ -1,0 +1,26 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "java.jdt.ls.java.home": "/Users/zhouhongbo/.sdkman/candidates/java/26-oracle",
+    "java.configuration.runtimes": [
+      {
+        "name": "JavaSE-25",
+        "path": "/Users/zhouhongbo/.sdkman/candidates/java/26-oracle",
+        "default": true
+      },
+      {
+        "name": "JavaSE-26",
+        "path": "/Users/zhouhongbo/.sdkman/candidates/java/26-oracle"
+      }
+    ],
+    "java.server.launchMode": "Standard",
+    "java.import.maven.enabled": true,
+    "maven.executable.path": "/Users/zhouhongbo/.sdkman/candidates/maven/current/bin/mvn",
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.updateBuildConfiguration": "automatic"
+  }
+}

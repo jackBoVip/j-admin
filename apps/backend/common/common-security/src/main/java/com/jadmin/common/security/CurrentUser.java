@@ -31,7 +31,6 @@ public record CurrentUser(
    * @return 当前用户对象
    */
 
-  @SuppressWarnings("unchecked")
   public static CurrentUser fromJwt(Jwt jwt) {
     List<?> rolesClaim = (List<?>) Objects.requireNonNullElse(jwt.getClaim(JwtClaimNames.ROLES), List.of());
     List<?> permissionsClaim = (List<?>) Objects.requireNonNullElse(jwt.getClaim(JwtClaimNames.PERMISSIONS), List.of());

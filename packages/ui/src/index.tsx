@@ -63,3 +63,58 @@ export function StatusTag({ children }: PropsWithChildren) {
     </Tag>
   );
 }
+
+/**
+ * 按权限/条件决定是否渲染内容。
+ * @param props.allowed - 是否允许渲染
+ * @param props.fallback - 不允许时的兜底内容
+ * @param props.children - 允许时展示的内容
+ * @returns 条件渲染结果
+ */
+export function AccessGuard({
+  allowed,
+  fallback = null,
+  children,
+}: PropsWithChildren<{ allowed: boolean; fallback?: ReactNode }>) {
+  return allowed ? children : fallback;
+}
+
+/**
+ * 通用页面状态展示卡片，用于 403/404/配置错误等结果页。
+ * @param props.title - 主标题
+ * @param props.description - 辅助说明
+ * @param props.extra - 底部附加操作
+ * @returns 页面状态卡片
+ */
+export function PageStatus({
+  title,
+  description,
+  extra,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  extra?: ReactNode;
+}) {
+  return (
+    <Card>
+      <Space
+        direction="vertical"
+        size={12}
+        style={{ width: '100%', textAlign: 'center', padding: '24px 8px' }}
+      >
+        <Typography.Title level={3} style={{ margin: 0 }}>
+          {title}
+        </Typography.Title>
+        {description ? (
+          <Typography.Paragraph
+            type="secondary"
+            style={{ margin: 0, maxWidth: 560, alignSelf: 'center' }}
+          >
+            {description}
+          </Typography.Paragraph>
+        ) : null}
+        {extra}
+      </Space>
+    </Card>
+  );
+}

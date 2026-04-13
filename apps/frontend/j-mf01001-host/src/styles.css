@@ -511,7 +511,7 @@ body {
 .auth-shell-grid {
   position: relative;
   z-index: 1;
-  width: min(1440px, 100%);
+  width: 100%;
   height: calc(100svh - (var(--auth-shell-pad) * 2));
   max-height: 100%;
   display: grid;
@@ -1301,25 +1301,199 @@ body {
 }
 
 .auth-captcha-slider.ant-slider {
-  margin: 4px 6px 0;
+  --captcha-slider-accent: var(--color-primary);
+  --captcha-slider-accent-soft: color-mix(
+    in srgb,
+    var(--captcha-slider-accent) 18%,
+    var(--surface-bg)
+  );
+  --captcha-slider-glow: color-mix(
+    in srgb,
+    var(--captcha-slider-accent) 22%,
+    transparent
+  );
+  --captcha-slider-rail-bg: color-mix(
+    in srgb,
+    var(--surface-border) 70%,
+    var(--surface-bg)
+  );
+  position: relative;
+  isolation: isolate;
+  margin: 18px 18px 16px;
 }
 
-.auth-captcha-slider .ant-slider-rail {
-  background: color-mix(in srgb, var(--surface-border) 72%, transparent);
+.auth-captcha-slider.ant-slider::before {
+  content: '';
+  position: absolute;
+  inset: -12px -18px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-bg) 98%, white),
+      color-mix(in srgb, var(--captcha-slider-accent) 4%, var(--surface-bg))
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--captcha-slider-accent) 6%, transparent),
+      transparent 30%,
+      color-mix(in srgb, white 75%, transparent) 50%,
+      transparent 70%,
+      color-mix(in srgb, var(--captcha-slider-accent) 8%, transparent)
+    );
+  border: 1px solid
+    color-mix(in srgb, var(--captcha-slider-accent) 16%, var(--surface-border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 88%, transparent),
+    0 14px 30px color-mix(in srgb, var(--captcha-slider-glow) 22%, transparent);
+  z-index: -1;
+  pointer-events: none;
+  transition:
+    border-color var(--motion-base) var(--ease-standard),
+    box-shadow var(--motion-base) var(--ease-standard),
+    background-color var(--motion-base) var(--ease-standard),
+    opacity var(--motion-fast) var(--ease-standard);
 }
 
-.auth-captcha-slider .ant-slider-track {
-  background: linear-gradient(
-    90deg,
-    var(--color-primary),
-    color-mix(in srgb, var(--color-primary) 58%, var(--surface-bg))
+.auth-captcha-slider.ant-slider:hover::before,
+.auth-captcha-slider.ant-slider:focus-within::before {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 92%, transparent),
+    0 18px 36px color-mix(in srgb, var(--captcha-slider-glow) 28%, transparent);
+}
+
+.auth-captcha-slider.ant-slider:not(.ant-slider-disabled) {
+  cursor: grab;
+}
+
+.auth-captcha-slider.ant-slider:not(.ant-slider-disabled) .ant-slider-handle {
+  cursor: grab;
+}
+
+.auth-captcha-slider.ant-slider:not(.ant-slider-disabled)
+  .ant-slider-handle-dragging {
+  cursor: grabbing;
+}
+
+.auth-captcha-slider.auth-captcha-slider-success.ant-slider {
+  --captcha-slider-accent: #1f9d63;
+}
+
+.auth-captcha-slider.auth-captcha-slider-error.ant-slider {
+  --captcha-slider-accent: #d9485f;
+}
+
+.auth-captcha-slider.auth-captcha-slider-busy.ant-slider {
+  --captcha-slider-accent: color-mix(
+    in srgb,
+    var(--color-primary) 72%,
+    var(--surface-border)
   );
 }
 
+.auth-captcha-slider.ant-slider.ant-slider-disabled::before {
+  opacity: 0.96;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 82%, transparent),
+    0 10px 24px color-mix(in srgb, var(--captcha-slider-glow) 16%, transparent);
+}
+
+.auth-captcha-slider .ant-slider-rail {
+  inset-block-start: 50%;
+  height: 10px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, white 80%, var(--captcha-slider-rail-bg)),
+    var(--captcha-slider-rail-bg)
+  );
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, black 8%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, white 56%, transparent);
+}
+
+.auth-captcha-slider .ant-slider-track {
+  inset-block-start: 50%;
+  height: 10px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--captcha-slider-accent) 94%, white),
+    color-mix(in srgb, var(--captcha-slider-accent) 68%, var(--surface-bg))
+  );
+  box-shadow:
+    0 8px 18px color-mix(in srgb, var(--captcha-slider-glow) 34%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 42%, transparent);
+}
+
+.auth-captcha-slider .ant-slider-handle {
+  width: 34px;
+  height: 34px;
+  inset-block-start: -11px;
+}
+
 .auth-captcha-slider .ant-slider-handle::after {
-  width: 18px;
-  height: 18px;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--surface-bg) 88%, transparent);
+  width: 34px;
+  height: 34px;
+  border-radius: 16px;
+  border: 1px solid
+    color-mix(in srgb, var(--captcha-slider-accent) 24%, var(--surface-border));
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, white 88%, var(--surface-bg)),
+      color-mix(
+        in srgb,
+        var(--captcha-slider-accent-soft) 56%,
+        var(--surface-bg)
+      )
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--captcha-slider-accent) 72%, white) 3px 5px,
+      transparent 5px 7px,
+      color-mix(in srgb, var(--captcha-slider-accent) 72%, white) 7px 9px,
+      transparent 9px 12px
+    );
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    12px 12px;
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--captcha-slider-glow) 28%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--surface-bg) 82%, transparent);
+  transition:
+    box-shadow var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard),
+    background-color var(--motion-base) var(--ease-standard);
+}
+
+.auth-captcha-slider .ant-slider-handle:hover::after,
+.auth-captcha-slider .ant-slider-handle:focus-visible::after,
+.auth-captcha-slider .ant-slider-handle.ant-slider-handle-dragging::after {
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 16px;
+  outline: 0 solid transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size:
+    100% 100%,
+    12px 12px;
+  box-shadow:
+    0 14px 28px color-mix(in srgb, var(--captcha-slider-glow) 34%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--surface-bg) 78%, transparent);
+}
+
+:root[data-motion='reduced'] .auth-captcha-slider.ant-slider,
+:root[data-motion='reduced'] .auth-captcha-slider .ant-slider-handle::after {
+  transition: none;
 }
 
 .auth-captcha-modal .ant-modal-content {

@@ -185,6 +185,16 @@ export function PuzzleCaptcha({
           : status === 'verify-error'
             ? t('auth:requestFailed')
             : t('auth:captchaPending');
+  const sliderVisualState =
+    loading || busy
+      ? 'busy'
+      : status === 'success'
+        ? 'success'
+        : status === 'error' ||
+            status === 'load-error' ||
+            status === 'verify-error'
+          ? 'error'
+          : 'idle';
 
   return (
     <div className="auth-captcha">
@@ -301,7 +311,7 @@ export function PuzzleCaptcha({
         }
         value={sliderValue}
         tooltip={{ open: false }}
-        className="auth-captcha-slider"
+        className={`auth-captcha-slider auth-captcha-slider-${sliderVisualState}`}
         disabled={!challenge || busy || loading || status === 'success'}
         onChange={(value) => {
           if (typeof value === 'number') {

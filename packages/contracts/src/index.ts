@@ -48,6 +48,10 @@ export type AppName =
   | 'j-mf01110-system-admin';
 /** 权限点标识字符串（如菜单、路由所需权限）。 */
 export type PermissionKey = string;
+/** 路由注册键。 */
+export type RouteKey = string;
+/** 动作注册键。 */
+export type ActionKey = string;
 /** 宿主支持的登录方式。 */
 export type AuthProvider = 'password' | 'wechat' | 'dingtalk' | 'feishu';
 
@@ -101,8 +105,9 @@ export interface AppManifest {
 /** 侧边栏等处的菜单树节点。 */
 export interface MenuNode {
   key: string;
+  routeKey: RouteKey;
   path: string;
-  title: string;
+  titleKey: string;
   icon?: string;
   appName?: AppName;
   auth?: PermissionKey[];
@@ -112,11 +117,23 @@ export interface MenuNode {
 
 /** 路由元信息：标题、权限、缓存与面包屑等。 */
 export interface RouteMeta {
-  title: string;
+  key: RouteKey;
+  path: string;
+  titleKey: string;
+  menuKey: string;
   auth?: PermissionKey[];
   appName?: AppName;
+  icon?: string;
   cache?: boolean;
-  breadcrumb?: string[];
+  searchTerms?: string[];
+  parentMenuKey?: string;
+}
+
+/** 动作级权限元信息。 */
+export interface ActionMeta {
+  key: ActionKey;
+  permission: PermissionKey;
+  ownerRouteKey: RouteKey;
 }
 
 /** 按命名空间组织的多语言资源模块。 */
@@ -131,6 +148,7 @@ export interface ShellBridgeSnapshot {
   language: LocaleKey;
   userStub: UserStub;
   permissions: PermissionKey[];
+  accessibleRouteKeys: RouteKey[];
 }
 
 /** 子应用侧可用的基座桥接能力（数据 + 事件）。 */
@@ -166,12 +184,10 @@ export interface TabItem {
 export interface SearchItem {
   key: string;
   path: string;
-  routePath: string;
+  routeKey: RouteKey;
   owner: AppName | 'host';
   titleKey: string;
-  titleNamespace: string;
   groupKey: string;
-  groupNamespace: string;
   icon?: string;
   auth?: PermissionKey[];
   searchTerms?: string[];
@@ -202,12 +218,28 @@ export interface CaptchaVerifyResult {
   verified: boolean;
 }
 
+/** 登录凭证公钥挑战。 */
+export interface LoginCredentialChallenge {
+  keyId: string;
+  publicKey: string;
+  expiresAt: string;
+}
+
+/** 登录凭证加密信封。 */
+export interface LoginCredentialEnvelope {
+  encryptedKey: string;
+  iv: string;
+  ciphertext: string;
+}
+
 /** 账号密码或第三方登录提交载荷。 */
 export interface LoginPayload {
   account: string;
   provider: AuthProvider;
   password?: string;
   captchaId?: string;
+  credentialKeyId?: string;
+  credentialEnvelope?: LoginCredentialEnvelope;
 }
 
 /** 登录返回结果。 */

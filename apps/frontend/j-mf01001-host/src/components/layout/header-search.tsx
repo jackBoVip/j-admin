@@ -28,7 +28,7 @@ import { Button, Input, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { localMenuTree } from '@j-admin/router';
+import { toTranslationKey } from '@j-admin/router';
 import { useShellStore as useStore } from '@j-admin/store';
 
 /** 最近搜索记录在 `localStorage` 中的 key 前缀。 */
@@ -116,11 +116,7 @@ function localizeTitle(
   menu: MenuNode,
   translate: (key: string, options?: Record<string, unknown>) => string,
 ) {
-  if (menu.title.startsWith('menu.')) {
-    return translate(menu.title);
-  }
-
-  return menu.title;
+  return translate(toTranslationKey(menu.titleKey));
 }
 
 function flattenMenuTree(
@@ -159,6 +155,7 @@ export function HeaderSearch() {
   const navigate = useNavigate();
   const permissions = useStore((state) => state.permissions);
   const serviceMenuTree = useStore((state) => state.menuTree);
+  const menuTreeResolved = useStore((state) => state.menuTreeResolved);
   const searchInputRef = useRef<ElementRef<typeof Input> | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const isMac = isMacOs();
@@ -175,8 +172,7 @@ export function HeaderSearch() {
   const [recentPaths, setRecentPaths] = useState<string[]>(() =>
     readRecentPaths(storageKey),
   );
-  const activeMenuTree =
-    serviceMenuTree.length > 0 ? serviceMenuTree : localMenuTree;
+  const activeMenuTree = menuTreeResolved ? serviceMenuTree : [];
 
   const localizedItems = useMemo<SearchResultItem[]>(
     () =>

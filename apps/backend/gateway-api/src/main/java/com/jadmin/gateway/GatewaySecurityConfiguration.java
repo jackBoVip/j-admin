@@ -23,7 +23,11 @@ public class GatewaySecurityConfiguration {
             .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .pathMatchers(
                 "/actuator/health",
+                "/swagger-ui.html",
+                "/swagger-ui/**",
+                "/v3/api-docs/**",
                 "/auth/login",
+                "/auth/login/challenge",
                 "/auth/refresh",
                 "/auth/captcha/**",
                 "/auth/password-reset/**"

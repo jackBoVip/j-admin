@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.0</version>
+    <version>4.0.5</version>
     <relativePath/>
   </parent>
 
@@ -21,6 +21,9 @@
     <module>common/common-cache</module>
     <module>common/common-security</module>
     <module>common/common-mybatis</module>
+    <module>auth-center-api</module>
+    <module>iam-center-api</module>
+    <module>system-center-api</module>
     <module>auth-center</module>
     <module>iam-center</module>
     <module>system-center</module>
@@ -32,8 +35,11 @@
     <java.toolchain.version>26</java.toolchain.version>
     <spring-cloud.version>2025.1.0</spring-cloud.version>
     <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
+    <mybatis-spring-boot.version>4.0.0</mybatis-spring-boot.version>
     <nacos.client.version>3.2.0</nacos.client.version>
     <keycloak.version>26.5.7</keycloak.version>
+    <springdoc.version>3.0.1</springdoc.version>
+    <testcontainers.version>1.21.3</testcontainers.version>
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <maven.compiler.parameters>true</maven.compiler.parameters>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -59,6 +65,28 @@
         <groupId>com.alibaba.nacos</groupId>
         <artifactId>nacos-client</artifactId>
         <version>${nacos.client.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.mybatis.spring.boot</groupId>
+        <artifactId>mybatis-spring-boot-starter</artifactId>
+        <version>${mybatis-spring-boot.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+        <version>${springdoc.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+        <version>${springdoc.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.testcontainers</groupId>
+        <artifactId>testcontainers-bom</artifactId>
+        <version>${testcontainers.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>

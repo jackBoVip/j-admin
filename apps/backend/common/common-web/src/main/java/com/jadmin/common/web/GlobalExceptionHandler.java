@@ -49,7 +49,8 @@ public class GlobalExceptionHandler {
       message = "request validation failed";
     }
 
-    return ResponseEntity.badRequest().body(ApiResponse.failure("A0005", message));
+    return ResponseEntity.status(CommonErrorCode.VALIDATION_FAILED.status())
+        .body(ApiResponse.failure(CommonErrorCode.VALIDATION_FAILED.code(), message));
   }
 
   /**
@@ -61,7 +62,10 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ApiResponse<Void>> handleUnexpectedException(Exception exception) {
-    return ResponseEntity.internalServerError()
-        .body(ApiResponse.failure("S0001", exception.getMessage()));
+    return ResponseEntity.status(CommonErrorCode.UNEXPECTED_ERROR.status())
+        .body(ApiResponse.failure(
+            CommonErrorCode.UNEXPECTED_ERROR.code(),
+            CommonErrorCode.UNEXPECTED_ERROR.message()
+        ));
   }
 }

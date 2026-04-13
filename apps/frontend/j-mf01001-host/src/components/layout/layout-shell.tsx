@@ -47,7 +47,8 @@ function subscribeToCompactViewport(listener: () => void) {
 interface LayoutShellProps extends PropsWithChildren {
   layoutPreset: LayoutPreset;
   permissions: PermissionKey[];
-  activeKey: string | undefined;
+  activeMenuKey: string | undefined;
+  activeTabKey: string | undefined;
   tabs: TabItem[];
   tabsMaximized: boolean;
   onNavigate: (path: string) => void;
@@ -71,7 +72,8 @@ interface LayoutShellProps extends PropsWithChildren {
  * 布局壳组件。
  * @param layoutPreset - 当前布局预设 key。
  * @param permissions - 权限码集合，用于控制可见菜单/导航项。
- * @param activeKey - 当前激活的菜单/标签 key。
+ * @param activeMenuKey - 当前激活的菜单 key。
+ * @param activeTabKey - 当前激活的标签 key。
  * @param tabs - 当前打开的标签列表。
  * @param tabsMaximized - 标签是否处于最大化状态。
  * @param onNavigate - 导航到指定路径的回调。
@@ -83,7 +85,8 @@ interface LayoutShellProps extends PropsWithChildren {
 export function LayoutShell({
   layoutPreset,
   permissions,
-  activeKey,
+  activeMenuKey,
+  activeTabKey,
   tabs,
   tabsMaximized,
   onNavigate,
@@ -168,7 +171,7 @@ export function LayoutShell({
         {showSidebar ? (
           <Sidebar
             permissions={permissions}
-            selectedKey={activeKey}
+            selectedKey={activeMenuKey}
             onNavigate={onNavigate}
             onOpenPreferences={onOpenPreferences}
             collapsed={config.customTrigger && sidebarCollapsed}
@@ -181,14 +184,14 @@ export function LayoutShell({
           <Header
             onOpenPreferences={onOpenPreferences}
             leading={headerLeading}
-            currentKey={activeKey}
+            currentKey={activeMenuKey}
           />
         ) : null}
         <div className="layout-top-menu-shell" hidden={!showTopMenu}>
           {showTopMenu ? (
             <NavigationMenu
               permissions={permissions}
-              selectedKey={activeKey}
+              selectedKey={activeMenuKey}
               onNavigate={onNavigate}
               mode="horizontal"
               className="layout-menu layout-menu-top"
@@ -201,7 +204,7 @@ export function LayoutShell({
         >
           {showPrimaryTabs ? (
             <TabsBar
-              activeKey={activeKey}
+              activeKey={activeTabKey}
               tabs={tabs}
               tabsMaximized={isTabsMaximized}
               onChange={onTabChange}
@@ -224,7 +227,7 @@ export function LayoutShell({
           <aside className="layout-context-shell" hidden={!showContextTabs}>
             {showContextTabs ? (
               <TabsBar
-                activeKey={activeKey}
+                activeKey={activeTabKey}
                 tabs={tabs}
                 orientation="vertical"
                 onChange={onTabChange}
@@ -259,7 +262,7 @@ export function LayoutShell({
         >
           <Sidebar
             permissions={permissions}
-            selectedKey={activeKey}
+            selectedKey={activeMenuKey}
             onNavigate={(path) => {
               setResponsiveDrawerOpen(false);
               onNavigate(path);

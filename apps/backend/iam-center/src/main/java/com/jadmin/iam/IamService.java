@@ -9,9 +9,13 @@ import com.jadmin.common.cache.CacheTtlPolicy;
 import com.jadmin.common.cache.codec.CacheCodecFactory;
 import com.jadmin.common.cache.codec.CachePayloadCodec;
 import com.jadmin.common.security.CurrentUser;
-import com.jadmin.iam.interfaces.dto.MenuNode;
+import com.jadmin.iam.api.dto.MenuNode;
+import com.jadmin.iam.infrastructure.IamMenuRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,6 +27,7 @@ public class IamService {
 
   private final RedisCacheSupport redisCacheSupport;
   private final CacheEvictionPublisher cacheEvictionPublisher;
+  private final IamMenuRepository iamMenuRepository;
   private final CachePayloadCodec<List<MenuNode>> menuNodesCodec;
   private final CachePayloadCodec<List<String>> permissionCodec;
   private final CachePayloadCodec<CurrentUser> currentUserCodec;
@@ -30,10 +35,12 @@ public class IamService {
   public IamService(
       RedisCacheSupport redisCacheSupport,
       CacheEvictionPublisher cacheEvictionPublisher,
+      IamMenuRepository iamMenuRepository,
       CacheCodecFactory cacheCodecFactory
   ) {
     this.redisCacheSupport = redisCacheSupport;
     this.cacheEvictionPublisher = cacheEvictionPublisher;
+    this.iamMenuRepository = iamMenuRepository;
     this.menuNodesCodec = cacheCodecFactory.forListOf(MenuNode.class);
     this.permissionCodec = cacheCodecFactory.forListOf(String.class);
     this.currentUserCodec = cacheCodecFactory.forType(CurrentUser.class);
@@ -109,56 +116,51 @@ public class IamService {
   }
 
   private List<MenuNode> buildMenus(CurrentUser currentUser) {
-    List<MenuNode> menus = new ArrayList<>();
-    menus.add(new MenuNode("dashboard", "/dashboard", "menu.dashboard", "DashboardOutlined", null, null, List.of(
-        "dashboard", "overview", "host", "platform"
-    )));
+    List<IamMenuRepository.MenuDefinition> definitions = iamMenuRepository.findByTenant(currentUser.tenantId());
+    Map<Long, List<IamMenuRepository.MenuDefinition>> childrenByParentId = definitions.stream()
+        .collect(Collectors.groupingBy(
+            definition -> definition.parentId() == null ? 0L : definition.parentId(),
+            Collectors.toList()
+        ));
+    Set<String> permissions = Set.copyOf(currentUser.permissions());
+    return buildChildren(childrenByParentId.getOrDefault(0L, List.of()), childrenByParentId, permissions);
+  }
 
-    if (currentUser.permissions().contains("app:j-mf03110-user-center:view")) {
-      menus.add(new MenuNode(
-          "j-mf03110-user-center",
-          "/apps/user/overview",
-          "Users",
-          "TeamOutlined",
-          "j-mf03110-user-center",
-          List.of(
-              new MenuNode("j-mf03110-user-center:overview", "/apps/user/overview", "Overview", "TeamOutlined", "j-mf03110-user-center", null, List.of("user", "overview", "member")),
-              new MenuNode("j-mf03110-user-center:details", "/apps/user/details", "Details", "TeamOutlined", "j-mf03110-user-center", null, List.of("user", "details", "permission"))
-          ),
-          List.of("user", "users", "member")
+  private List<MenuNode> buildChildren(
+      List<IamMenuRepository.MenuDefinition> definitions,
+      Map<Long, List<IamMenuRepository.MenuDefinition>> childrenByParentId,
+      Set<String> permissions
+  ) {
+    List<MenuNode> nodes = new ArrayList<>();
+
+    for (IamMenuRepository.MenuDefinition definition : definitions) {
+      if (!isAccessible(definition, permissions)) {
+        continue;
+      }
+
+      List<MenuNode> children = buildChildren(
+          childrenByParentId.getOrDefault(definition.id(), List.of()),
+          childrenByParentId,
+          permissions
+      );
+      nodes.add(new MenuNode(
+          definition.key(),
+          definition.routeKey(),
+          definition.path(),
+          definition.titleKey(),
+          definition.icon(),
+          definition.appName(),
+          definition.permissionCodes(),
+          children.isEmpty() ? null : children,
+          definition.searchTerms()
       ));
     }
 
-    if (currentUser.permissions().contains("app:j-mf04110-order-center:view")) {
-      menus.add(new MenuNode(
-          "j-mf04110-order-center",
-          "/apps/order/overview",
-          "Orders",
-          "ShoppingCartOutlined",
-          "j-mf04110-order-center",
-          List.of(
-              new MenuNode("j-mf04110-order-center:overview", "/apps/order/overview", "Overview", "ShoppingCartOutlined", "j-mf04110-order-center", null, List.of("order", "orders", "overview")),
-              new MenuNode("j-mf04110-order-center:details", "/apps/order/details", "Details", "ShoppingCartOutlined", "j-mf04110-order-center", null, List.of("order", "orders", "status"))
-          ),
-          List.of("order", "orders")
-      ));
-    }
+    return List.copyOf(nodes);
+  }
 
-    if (currentUser.permissions().contains("app:j-mf01110-system-admin:view")) {
-      menus.add(new MenuNode(
-          "j-mf01110-system-admin",
-          "/apps/system/overview",
-          "System",
-          "SettingOutlined",
-          "j-mf01110-system-admin",
-          List.of(
-              new MenuNode("j-mf01110-system-admin:overview", "/apps/system/overview", "Overview", "SettingOutlined", "j-mf01110-system-admin", null, List.of("system", "settings", "platform")),
-              new MenuNode("j-mf01110-system-admin:details", "/apps/system/details", "Details", "SettingOutlined", "j-mf01110-system-admin", null, List.of("system", "plugin", "extension"))
-          ),
-          List.of("system", "settings")
-      ));
-    }
-
-    return List.copyOf(menus);
+  private boolean isAccessible(IamMenuRepository.MenuDefinition definition, Set<String> permissions) {
+    return definition.permissionCodes().isEmpty()
+        || definition.permissionCodes().stream().anyMatch(permissions::contains);
   }
 }

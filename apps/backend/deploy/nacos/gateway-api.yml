@@ -1,0 +1,49 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-center
+              uri: ${AUTH_CENTER_URI:http://j-admin-backend-auth-center:18081}
+              predicates:
+                - Path=/auth/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 20
+                    redis-rate-limiter.burstCapacity: 40
+                    key-resolver: "#{@remoteAddressKeyResolver}"
+            - id: iam-center
+              uri: ${IAM_CENTER_URI:http://j-admin-backend-iam-center:18082}
+              predicates:
+                - Path=/iam/**
+            - id: system-center
+              uri: ${SYSTEM_CENTER_URI:http://j-admin-backend-system-center:18083}
+              predicates:
+                - Path=/system/**
+  data:
+    redis:
+      host: ${REDIS_HOST:10.211.55.3}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+
+springdoc:
+  api-docs:
+    enabled: ${JADMIN_API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${JADMIN_SWAGGER_UI_ENABLED:false}
+    urls:
+      - name: auth-center
+        url: /v3/api-docs/auth-center
+      - name: iam-center
+        url: /v3/api-docs/iam-center
+      - name: system-center
+        url: /v3/api-docs/system-center
+
+jadmin:
+  security:
+    jwt:
+      issuer: j-admin
+      secret: ${JADMIN_JWT_SECRET}

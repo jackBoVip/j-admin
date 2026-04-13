@@ -21,7 +21,14 @@ import {
 } from 'react-router-dom';
 
 import { defaultUserStub, type ShellBridgeSnapshot } from '@j-admin/contracts';
-import { userCenterRoutePaths } from '@j-admin/router';
+import {
+  actionKeys,
+  createPermissionChecker,
+  getAccessibleRouteKeysFromPermissions,
+  resolveFirstAccessibleChildPath,
+  routeKeys,
+  userCenterRoutePaths,
+} from '@j-admin/router';
 import {
   addMicroAppDataListener,
   dispatchToShell,
@@ -30,14 +37,80 @@ import {
   isMicroAppEnvironment,
 } from '@j-admin/micro-core';
 import { applyTheme, getAntdTheme } from '@j-admin/theme';
-import { PageSurface, StatusTag } from '@j-admin/ui';
+import { AccessGuard, PageStatus, PageSurface, StatusTag } from '@j-admin/ui';
+
+const fallbackPermissions = [
+  'app:j-mf03110-user-center:view',
+  'page:j-mf03110-user-center:overview:view',
+  'page:j-mf03110-user-center:details:view',
+  'action:j-mf03110-user-center:send-message:use',
+];
 
 const fallbackBridge: ShellBridgeSnapshot = {
   theme: 'default',
   language: 'zh-CN',
-  permissions: ['app:j-mf03110-user-center:view'],
+  permissions: fallbackPermissions,
+  accessibleRouteKeys: getAccessibleRouteKeysFromPermissions(
+    fallbackPermissions,
+    'j-mf03110-user-center',
+  ),
   userStub: defaultUserStub,
 };
+
+function ForbiddenPage({ fallbackPath }: { fallbackPath?: string }) {
+  const { t } = useTranslation(['common']);
+  const navigate = useNavigate();
+
+  return (
+    <PageStatus
+      title={t('common:forbiddenTitle')}
+      description={t('common:forbiddenSubtitle')}
+      extra={
+        <Space wrap style={{ justifyContent: 'center' }}>
+          {fallbackPath ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                navigate(fallbackPath, { replace: true });
+              }}
+            >
+              {t('common:backToFirstPage')}
+            </Button>
+          ) : null}
+          <Button
+            onClick={() => {
+              navigate('/', { replace: true });
+            }}
+          >
+            {t('common:backToHome')}
+          </Button>
+        </Space>
+      }
+    />
+  );
+}
+
+function NotFoundPage() {
+  const { t } = useTranslation(['common']);
+  const navigate = useNavigate();
+
+  return (
+    <PageStatus
+      title={t('common:notFoundTitle')}
+      description={t('common:notFoundSubtitle')}
+      extra={
+        <Button
+          type="primary"
+          onClick={() => {
+            navigate('/', { replace: true });
+          }}
+        >
+          {t('common:backToHome')}
+        </Button>
+      }
+    />
+  );
+}
 
 function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
   const { t } = useTranslation(['common', 'user']);
@@ -60,6 +133,26 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
     void i18n.changeLanguage(bridge.language);
   }, [bridge.language, bridge.theme, i18n]);
 
+  const accessibleRouteKeys =
+    bridge.accessibleRouteKeys.length > 0
+      ? bridge.accessibleRouteKeys
+      : getAccessibleRouteKeysFromPermissions(
+          bridge.permissions,
+          'j-mf03110-user-center',
+        );
+  const permissionChecker = createPermissionChecker(
+    bridge.permissions,
+    accessibleRouteKeys,
+  );
+  const firstAccessibleChildPath = resolveFirstAccessibleChildPath(
+    'j-mf03110-user-center',
+    accessibleRouteKeys,
+  );
+  const canOpenDetails = permissionChecker.canRoute(routeKeys.userDetails);
+  const canSendMessage = permissionChecker.canAction(
+    actionKeys.userSendMessage,
+  );
+
   return (
     <ConfigProvider theme={getAntdTheme(bridge.theme)}>
       <div className="child-root">
@@ -76,81 +169,106 @@ function UserWorkspace({ i18n }: { i18n: I18nInstance }) {
                 这个子应用验证 `micro-app`
                 路由前缀、主题同步、语言切换以及子应用向基座的事件回传。
               </Typography.Text>
-              <Space>
-                <Button
-                  type="primary"
-                  onClick={() =>
-                    dispatchToShell({
-                      type: 'j-mf03110-user-center:ping',
-                      payload: {
-                        source: 'j-mf03110-user-center',
-                        route: embedded ? getMicroAppBaseRoute() : '/',
-                      },
-                    })
-                  }
-                >
-                  {t('user:action')}
-                </Button>
+              <Space wrap>
+                <AccessGuard allowed={canSendMessage}>
+                  <Button
+                    type="primary"
+                    onClick={() =>
+                      dispatchToShell({
+                        type: 'j-mf03110-user-center:ping',
+                        payload: {
+                          source: 'j-mf03110-user-center',
+                          route: embedded ? getMicroAppBaseRoute() : '/',
+                        },
+                      })
+                    }
+                  >
+                    {t('user:action')}
+                  </Button>
+                </AccessGuard>
                 <Button href="http://localhost:7101" target="_blank">
                   Open standalone
                 </Button>
-                <Button
-                  type="link"
-                  onClick={() => navigate(userCenterRoutePaths.details)}
-                >
-                  {t('user:details')}
-                </Button>
+                <AccessGuard allowed={canOpenDetails}>
+                  <Button
+                    type="link"
+                    onClick={() => navigate(userCenterRoutePaths.details)}
+                  >
+                    {t('user:details')}
+                  </Button>
+                </AccessGuard>
               </Space>
             </Space>
           </section>
 
           <Routes>
             <Route
+              path={userCenterRoutePaths.root}
+              element={
+                firstAccessibleChildPath ? (
+                  <Navigate to={firstAccessibleChildPath} replace />
+                ) : (
+                  <ForbiddenPage />
+                )
+              }
+            />
+            <Route
               path={userCenterRoutePaths.overview}
               element={
-                <PageSurface
-                  title={t('user:overview')}
-                  extra={<StatusTag>{bridge.language}</StatusTag>}
+                <AccessGuard
+                  allowed={permissionChecker.canRoute(routeKeys.userOverview)}
+                  fallback={
+                    <ForbiddenPage fallbackPath={firstAccessibleChildPath} />
+                  }
                 >
-                  <Space size={16} wrap>
-                    <Card>
-                      <Statistic title="Teams" value={24} />
-                    </Card>
-                    <Card>
-                      <Statistic title="Pending Invites" value={13} />
-                    </Card>
-                    <Card>
-                      <Statistic title="Enabled Policies" value={8} />
-                    </Card>
-                  </Space>
-                  <Descriptions column={1} bordered>
-                    <Descriptions.Item label="User">
-                      {bridge.userStub.name}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Permissions">
-                      {bridge.permissions.join(', ')}
-                    </Descriptions.Item>
-                  </Descriptions>
-                </PageSurface>
+                  <PageSurface
+                    title={t('user:overview')}
+                    extra={<StatusTag>{bridge.language}</StatusTag>}
+                  >
+                    <Space size={16} wrap>
+                      <Card>
+                        <Statistic title="Teams" value={24} />
+                      </Card>
+                      <Card>
+                        <Statistic title="Pending Invites" value={13} />
+                      </Card>
+                      <Card>
+                        <Statistic title="Enabled Policies" value={8} />
+                      </Card>
+                    </Space>
+                    <Descriptions column={1} bordered>
+                      <Descriptions.Item label="User">
+                        {bridge.userStub.name}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Permissions">
+                        {bridge.permissions.join(', ')}
+                      </Descriptions.Item>
+                    </Descriptions>
+                  </PageSurface>
+                </AccessGuard>
               }
             />
             <Route
               path={userCenterRoutePaths.details}
               element={
-                <PageSurface title={t('user:details')}>
-                  <Alert
-                    type="info"
-                    showIcon
-                    message="Permission skeleton"
-                    description="V1 通过本地权限码控制菜单和子应用入口，真实 RBAC 后续由服务端接入。"
-                  />
-                </PageSurface>
+                <AccessGuard
+                  allowed={permissionChecker.canRoute(routeKeys.userDetails)}
+                  fallback={
+                    <ForbiddenPage fallbackPath={firstAccessibleChildPath} />
+                  }
+                >
+                  <PageSurface title={t('user:details')}>
+                    <Alert
+                      type="info"
+                      showIcon
+                      message="Permission-aware routing"
+                      description="当前页面只会在宿主已激活并且页级权限满足时显示，未授权直链会展示 403。"
+                    />
+                  </PageSurface>
+                </AccessGuard>
               }
             />
-            <Route
-              path="*"
-              element={<Navigate to={userCenterRoutePaths.overview} replace />}
-            />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>
       </div>

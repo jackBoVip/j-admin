@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * 网关子应用启动入口。
  */
 
-@SpringBootApplication(scanBasePackages = "com.jadmin")
+@SpringBootApplication(scanBasePackages = "com.jadmin.gateway")
 public class GatewayApiApplication {
 
   /**

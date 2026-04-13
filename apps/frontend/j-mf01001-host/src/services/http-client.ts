@@ -6,6 +6,7 @@ import axios from 'axios';
 import type {
   ApiResponse,
   CurrentUserResult,
+  LoginCredentialChallenge,
   LogoutPayload,
   MenuNode,
   RefreshTokenPayload,
@@ -25,6 +26,8 @@ export const authApiPaths = {
     '/auth/captcha/challenge',
   captchaVerify:
     import.meta.env.VITE_AUTH_CAPTCHA_VERIFY_PATH ?? '/auth/captcha/verify',
+  loginChallenge:
+    import.meta.env.VITE_AUTH_LOGIN_CHALLENGE_PATH ?? '/auth/login/challenge',
   login: import.meta.env.VITE_AUTH_LOGIN_PATH ?? '/auth/login',
   refresh: import.meta.env.VITE_AUTH_REFRESH_PATH ?? '/auth/refresh',
   logout: import.meta.env.VITE_AUTH_LOGOUT_PATH ?? '/auth/logout',
@@ -106,6 +109,20 @@ export async function fetchCurrentUser() {
     authApiPaths.currentUser,
   );
   return data;
+}
+
+/**
+ * 获取登录凭证加密所需的短时效公钥挑战。
+ * @returns 登录凭证公钥挑战。
+ * @throws 请求失败时抛出错误。
+ */
+export async function fetchLoginCredentialChallenge() {
+  const { data } = await authRequester.get<
+    ApiResponse<LoginCredentialChallenge>
+  >(authApiPaths.loginChallenge, {
+    skipAuth: true,
+  });
+  return unwrapApiResponse<LoginCredentialChallenge>(data);
 }
 
 /**

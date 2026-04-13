@@ -17,6 +17,7 @@ import {
   type MenuNode,
   type MotionPreference,
   type PermissionKey,
+  type RouteKey,
   type TabItem,
   type ThemeName,
 } from '@j-admin/contracts';
@@ -90,7 +91,9 @@ interface ShellState extends HostPreferences {
   authSession?: LoginResult['session'];
   authTokens?: AuthTokens;
   menuTree: MenuNode[];
+  menuTreeResolved: boolean;
   permissions: PermissionKey[];
+  accessibleRouteKeys: RouteKey[];
   userStub: typeof defaultUserStub;
   rememberMe: boolean;
   rememberedAccount: string;
@@ -106,13 +109,20 @@ interface ShellState extends HostPreferences {
   setRememberedAccount: (account: string) => void;
   setAuthSession: (session?: LoginResult['session']) => void;
   setAuthTokens: (tokens?: AuthTokens) => void;
-  setMenuTree: (menuTree: MenuNode[]) => void;
+  setMenuTree: (
+    menuTree: MenuNode[],
+    options?: {
+      accessibleRouteKeys?: RouteKey[];
+      resolved?: boolean;
+    },
+  ) => void;
   setTabsMaximized: (maximized: boolean) => void;
   login: (result: LoginResult) => void;
   logout: () => void;
   resetPreferences: () => void;
   addTab: (tab: TabItem) => void;
   removeTab: (key: string) => string[];
+  removeTabsByKeys: (keys: string[]) => string[];
   pinTab: (key: string) => void;
   unpinTab: (key: string) => void;
   reloadTab: (key: string) => void;
@@ -184,7 +194,9 @@ export const useShellStore = create<ShellState>()(
       authSession: undefined,
       authTokens: undefined,
       menuTree: [],
+      menuTreeResolved: false,
       permissions: [],
+      accessibleRouteKeys: [],
       userStub: defaultUserStub,
       rememberMe: true,
       rememberedAccount: 'demo-admin',
@@ -206,14 +218,21 @@ export const useShellStore = create<ShellState>()(
           userStub: authSession?.user ?? defaultUserStub,
         }),
       setAuthTokens: (authTokens) => set({ authTokens }),
-      setMenuTree: (menuTree) => set({ menuTree }),
+      setMenuTree: (menuTree, options) =>
+        set({
+          menuTree,
+          menuTreeResolved: options?.resolved ?? true,
+          accessibleRouteKeys: options?.accessibleRouteKeys ?? [],
+        }),
       setTabsMaximized: (tabsMaximized) => set({ tabsMaximized }),
       login: ({ session, tokens }) =>
         set({
           authSession: session,
           authTokens: tokens,
           menuTree: [],
+          menuTreeResolved: false,
           permissions: session.permissions,
+          accessibleRouteKeys: [],
           userStub: session.user,
           tabs: defaultTabs,
           tabsReloadVersionByKey: {},
@@ -224,7 +243,9 @@ export const useShellStore = create<ShellState>()(
           authSession: undefined,
           authTokens: undefined,
           menuTree: [],
+          menuTreeResolved: false,
           permissions: [],
+          accessibleRouteKeys: [],
           userStub: defaultUserStub,
           tabs: defaultTabs,
           tabsReloadVersionByKey: {},
@@ -279,6 +300,25 @@ export const useShellStore = create<ShellState>()(
             state.tabs,
             state.tabsReloadVersionByKey,
             [key],
+          );
+          removedKeys = nextState.removedKeys;
+
+          return {
+            tabs: nextState.tabs,
+            tabsReloadVersionByKey: nextState.tabsReloadVersionByKey,
+          };
+        });
+
+        return removedKeys;
+      },
+      removeTabsByKeys: (keys) => {
+        let removedKeys: string[] = [];
+
+        set((state) => {
+          const nextState = removeTabsByKeys(
+            state.tabs,
+            state.tabsReloadVersionByKey,
+            keys,
           );
           removedKeys = nextState.removedKeys;
 
@@ -396,7 +436,7 @@ export const useShellStore = create<ShellState>()(
     }),
     {
       name: 'j-admin-host-preferences',
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => localStorage),
       migrate: (persistedState, version) => {
         const state = persistedState as Partial<ShellState>;
@@ -408,6 +448,7 @@ export const useShellStore = create<ShellState>()(
           authSession: nextAuthSession,
           authTokens: hasAuthTokens ? state.authTokens : undefined,
           menuTree: [],
+          menuTreeResolved: false,
           theme: state.theme ?? defaultHostPreferences.theme,
           layoutPreset:
             state.layoutPreset ?? defaultHostPreferences.layoutPreset,
@@ -417,6 +458,7 @@ export const useShellStore = create<ShellState>()(
             state.notificationsBadge ??
             defaultHostPreferences.notificationsBadge,
           permissions: nextAuthSession?.permissions ?? [],
+          accessibleRouteKeys: [],
           userStub: nextAuthSession?.user ?? defaultUserStub,
           rememberMe: state.rememberMe ?? true,
           rememberedAccount: state.rememberedAccount ?? 'demo-admin',

@@ -1,10 +1,8 @@
 package com.jadmin.auth;
 
-import com.jadmin.common.security.CommonSecurityConfiguration;
 import javax.crypto.SecretKey;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,7 +22,6 @@ import org.springframework.security.web.SecurityFilterChain;
  */
 
 @Configuration
-@Import(CommonSecurityConfiguration.class)
 public class AuthSecurityConfiguration {
 
   @Bean
@@ -38,7 +35,9 @@ public class AuthSecurityConfiguration {
             ).permitAll()
             .requestMatchers(
                 "/actuator/health",
+                "/v3/api-docs/**",
                 "/auth/login",
+                "/auth/login/challenge",
                 "/auth/refresh",
                 "/auth/captcha/**",
                 "/auth/password-reset/**"

@@ -6,6 +6,15 @@ spring:
     name: system-center
   config:
     import: optional:nacos:${spring.application.name}.yml
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:10.211.55.3}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:j_admin}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&rewriteBatchedStatements=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048
+    username: ${MYSQL_USERNAME:jadmin}
+    password: ${MYSQL_PASSWORD:}
+    hikari:
+      pool-name: system-center-hikari
+      maximum-pool-size: ${MYSQL_MAX_POOL_SIZE:10}
+      minimum-idle: ${MYSQL_MIN_IDLE:2}
+      connection-timeout: ${MYSQL_CONNECTION_TIMEOUT_MS:30000}
   cloud:
     nacos:
       config:
@@ -24,6 +33,11 @@ spring:
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
       database: 0
+  sql:
+    init:
+      mode: ${SQL_INIT_MODE:always}
+      schema-locations: classpath:db/mysql/001_schema.sql
+      data-locations: classpath:db/mysql/002_seed.sql
 
 management:
   endpoints:
@@ -31,8 +45,18 @@ management:
       exposure:
         include: health,info
 
+springdoc:
+  api-docs:
+    enabled: ${JADMIN_API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: false
+
+mybatis:
+  configuration:
+    default-statement-timeout: 30
+
 jadmin:
   security:
     jwt:
       issuer: j-admin
-      secret: ${JADMIN_JWT_SECRET:j-admin-dev-secret-key-j-admin-dev-secret-key}
+      secret: ${JADMIN_JWT_SECRET}

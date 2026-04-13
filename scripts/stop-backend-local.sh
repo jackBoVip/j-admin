@@ -3,7 +3,4 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-
-cd "${REPO_DIR}/apps/backend"
-exec bash ./scripts/stop-local-stack.sh "$@"
+exec bash "${SCRIPT_DIR}/backend-local.sh" stop "$@"

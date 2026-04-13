@@ -2,10 +2,13 @@ package com.jadmin.system;
 
 import com.jadmin.common.security.CurrentUser;
 import com.jadmin.common.web.ApiResponse;
-import com.jadmin.system.interfaces.dto.AuditLogItem;
-import com.jadmin.system.interfaces.dto.DictionaryItem;
-import com.jadmin.system.interfaces.dto.LoginLogItem;
-import com.jadmin.system.interfaces.dto.OperLogItem;
+import com.jadmin.system.api.SystemApiPaths;
+import com.jadmin.system.api.dto.AuditLogItem;
+import com.jadmin.system.api.dto.DictionaryItem;
+import com.jadmin.system.api.dto.LoginLogItem;
+import com.jadmin.system.api.dto.OperLogItem;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -19,7 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 
 @RestController
-@RequestMapping("/system")
+@RequestMapping(SystemApiPaths.ROOT)
+@Tag(name = "System Center", description = "系统字典与日志接口")
 public class SystemController {
 
   private final SystemService systemService;
@@ -36,7 +40,8 @@ public class SystemController {
    * @return 字典项列表
    */
 
-  @GetMapping("/dicts/{dictType}")
+  @Operation(summary = "获取字典项")
+  @GetMapping(SystemApiPaths.DICTS)
   public ApiResponse<List<DictionaryItem>> dictItems(
       @AuthenticationPrincipal Jwt jwt,
       @PathVariable String dictType
@@ -50,9 +55,10 @@ public class SystemController {
    * @return 审计日志列表
    */
 
-  @GetMapping("/audit-logs")
-  public ApiResponse<List<AuditLogItem>> auditLogs() {
-    return ApiResponse.success(systemService.auditLogs());
+  @Operation(summary = "获取审计日志")
+  @GetMapping(SystemApiPaths.AUDIT_LOGS)
+  public ApiResponse<List<AuditLogItem>> auditLogs(@AuthenticationPrincipal Jwt jwt) {
+    return ApiResponse.success(systemService.auditLogs(CurrentUser.fromJwt(jwt)));
   }
 
   /**
@@ -61,9 +67,10 @@ public class SystemController {
    * @return 登录日志列表
    */
 
-  @GetMapping("/login-logs")
-  public ApiResponse<List<LoginLogItem>> loginLogs() {
-    return ApiResponse.success(systemService.loginLogs());
+  @Operation(summary = "获取登录日志")
+  @GetMapping(SystemApiPaths.LOGIN_LOGS)
+  public ApiResponse<List<LoginLogItem>> loginLogs(@AuthenticationPrincipal Jwt jwt) {
+    return ApiResponse.success(systemService.loginLogs(CurrentUser.fromJwt(jwt)));
   }
 
   /**
@@ -72,8 +79,9 @@ public class SystemController {
    * @return 操作日志列表
    */
 
-  @GetMapping("/oper-logs")
-  public ApiResponse<List<OperLogItem>> operLogs() {
-    return ApiResponse.success(systemService.operLogs());
+  @Operation(summary = "获取操作日志")
+  @GetMapping(SystemApiPaths.OPER_LOGS)
+  public ApiResponse<List<OperLogItem>> operLogs(@AuthenticationPrincipal Jwt jwt) {
+    return ApiResponse.success(systemService.operLogs(CurrentUser.fromJwt(jwt)));
   }
 }

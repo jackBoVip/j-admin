@@ -23,7 +23,7 @@ import { AuthLayout } from '@/components/auth/auth-layout';
 import {
   getDemoAuthHint,
   resetPassword,
-  resolveAuthErrorCode,
+  resolveApiErrorCode,
   sendPasswordResetCode,
   verifyPasswordResetCode,
 } from '@/services/auth-service';
@@ -95,7 +95,7 @@ export function ForgotPasswordPage() {
       setStep(1);
       messageApi.success(t('auth:codeSent'));
     } catch (error) {
-      messageApi.error(t(`auth:${resolveAuthErrorCode(error)}`));
+      messageApi.error(t(`auth:${resolveApiErrorCode(error)}`));
     } finally {
       setSending(false);
     }
@@ -103,7 +103,7 @@ export function ForgotPasswordPage() {
 
   async function handleVerifyCode() {
     if (code.length !== 6) {
-      messageApi.error(t('auth:codeInvalid'));
+      messageApi.error(t('auth:AUTH-1007'));
       return;
     }
 
@@ -113,7 +113,7 @@ export function ForgotPasswordPage() {
       await verifyPasswordResetCode(account, code);
       setStep(2);
     } catch (error) {
-      messageApi.error(t(`auth:${resolveAuthErrorCode(error)}`));
+      messageApi.error(t(`auth:${resolveApiErrorCode(error)}`));
     } finally {
       setVerifying(false);
     }
@@ -133,7 +133,7 @@ export function ForgotPasswordPage() {
       setStep(3);
       messageApi.success(t('auth:passwordResetSuccess'));
     } catch (error) {
-      messageApi.error(t(`auth:${resolveAuthErrorCode(error)}`));
+      messageApi.error(t(`auth:${resolveApiErrorCode(error)}`));
     } finally {
       setResetting(false);
     }

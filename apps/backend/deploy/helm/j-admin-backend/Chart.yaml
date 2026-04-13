@@ -1,0 +1,6 @@
+apiVersion: v2
+name: j-admin-backend
+description: Helm chart for the j-admin backend services
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

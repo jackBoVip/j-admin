@@ -1,17 +1,41 @@
 package com.jadmin.common.security;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.util.Set;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 定义 JWT 令牌签发与校验的基座配置。
  */
 
 @ConfigurationProperties(prefix = "jadmin.security.jwt")
-public class JwtSecurityProperties {
+@Validated
+public class JwtSecurityProperties implements InitializingBean {
 
+  private static final Set<String> DISALLOWED_SECRETS = Set.of(
+      "j-admin-dev-secret-key-j-admin-dev-secret-key",
+      "change-me-change-me-change-me-change-me",
+      "change-me",
+      "changeme",
+      "secret",
+      "jadmin"
+  );
+
+  @NotBlank
   private String issuer = "j-admin";
-  private String secret = "j-admin-dev-secret-key-j-admin-dev-secret-key";
+
+  @NotBlank
+  @Size(min = 32)
+  private String secret;
+
+  @Min(1)
   private long accessTokenTtlMinutes = 15;
+
+  @Min(1)
   private long refreshTokenTtlDays = 7;
 
   /**
@@ -51,7 +75,7 @@ public class JwtSecurityProperties {
    */
 
   public void setSecret(String secret) {
-    this.secret = secret;
+    this.secret = secret == null ? null : secret.trim();
   }
 
   /**
@@ -92,5 +116,15 @@ public class JwtSecurityProperties {
 
   public void setRefreshTokenTtlDays(long refreshTokenTtlDays) {
     this.refreshTokenTtlDays = refreshTokenTtlDays;
+  }
+
+  @Override
+  public void afterPropertiesSet() {
+    if (secret == null || secret.isBlank()) {
+      throw new IllegalStateException("jadmin.security.jwt.secret must be configured explicitly.");
+    }
+    if (DISALLOWED_SECRETS.contains(secret)) {
+      throw new IllegalStateException("jadmin.security.jwt.secret must not use placeholder or weak example values.");
+    }
   }
 }

@@ -1,35 +1,39 @@
 package com.jadmin.auth.application;
 
-import com.jadmin.auth.domain.model.AuthError;
+import com.jadmin.auth.api.dto.AuthDtos.AuthSession;
+import com.jadmin.auth.api.dto.AuthDtos.AuthTokens;
+import com.jadmin.auth.api.dto.AuthDtos.CaptchaChallenge;
+import com.jadmin.auth.api.dto.AuthDtos.CaptchaVerifyRequest;
+import com.jadmin.auth.api.dto.AuthDtos.CaptchaVerifyResult;
+import com.jadmin.auth.api.dto.AuthDtos.CurrentUserResponse;
+import com.jadmin.auth.api.dto.AuthDtos.LoginCredentialChallenge;
+import com.jadmin.auth.api.dto.AuthDtos.LoginRequest;
+import com.jadmin.auth.api.dto.AuthDtos.LoginResponse;
+import com.jadmin.auth.api.dto.AuthDtos.LogoutRequest;
+import com.jadmin.auth.api.dto.AuthDtos.PasswordResetCodeRequest;
+import com.jadmin.auth.api.dto.AuthDtos.PasswordResetCodeResponse;
+import com.jadmin.auth.api.dto.AuthDtos.PasswordResetConfirmRequest;
+import com.jadmin.auth.api.dto.AuthDtos.PasswordResetConfirmResponse;
+import com.jadmin.auth.api.dto.AuthDtos.PasswordResetVerifyRequest;
+import com.jadmin.auth.api.dto.AuthDtos.PasswordResetVerifyResponse;
+import com.jadmin.auth.api.dto.AuthDtos.RefreshTokenRequest;
+import com.jadmin.auth.api.dto.AuthDtos.RefreshTokenResponse;
+import com.jadmin.auth.api.dto.AuthDtos.UserView;
+import com.jadmin.auth.api.error.AuthErrorCode;
 import com.jadmin.auth.domain.model.AuthUser;
 import com.jadmin.auth.domain.model.CaptchaStatus;
+import com.jadmin.auth.domain.model.LoginCredentialPayload;
 import com.jadmin.auth.domain.model.PasswordResetCodePayload;
 import com.jadmin.auth.domain.model.RefreshSession;
+import com.jadmin.auth.infrastructure.AuthUserRepository;
 import com.jadmin.auth.infrastructure.CaptchaStore;
-import com.jadmin.auth.infrastructure.InMemoryAuthUserRepository;
 import com.jadmin.auth.infrastructure.JwtTokenService;
+import com.jadmin.auth.infrastructure.LoginLogRepository;
+import com.jadmin.auth.infrastructure.LoginCredentialCryptoService;
 import com.jadmin.auth.infrastructure.LoginFailTracker;
 import com.jadmin.auth.infrastructure.PasswordResetCodeStore;
 import com.jadmin.auth.infrastructure.RefreshTokenStore;
 import com.jadmin.auth.infrastructure.RevokedSessionStore;
-import com.jadmin.auth.interfaces.dto.AuthDtos.AuthSession;
-import com.jadmin.auth.interfaces.dto.AuthDtos.AuthTokens;
-import com.jadmin.auth.interfaces.dto.AuthDtos.CaptchaChallenge;
-import com.jadmin.auth.interfaces.dto.AuthDtos.CaptchaVerifyRequest;
-import com.jadmin.auth.interfaces.dto.AuthDtos.CaptchaVerifyResult;
-import com.jadmin.auth.interfaces.dto.AuthDtos.CurrentUserResponse;
-import com.jadmin.auth.interfaces.dto.AuthDtos.LoginRequest;
-import com.jadmin.auth.interfaces.dto.AuthDtos.LoginResponse;
-import com.jadmin.auth.interfaces.dto.AuthDtos.LogoutRequest;
-import com.jadmin.auth.interfaces.dto.AuthDtos.PasswordResetCodeRequest;
-import com.jadmin.auth.interfaces.dto.AuthDtos.PasswordResetCodeResponse;
-import com.jadmin.auth.interfaces.dto.AuthDtos.PasswordResetConfirmRequest;
-import com.jadmin.auth.interfaces.dto.AuthDtos.PasswordResetConfirmResponse;
-import com.jadmin.auth.interfaces.dto.AuthDtos.PasswordResetVerifyRequest;
-import com.jadmin.auth.interfaces.dto.AuthDtos.PasswordResetVerifyResponse;
-import com.jadmin.auth.interfaces.dto.AuthDtos.RefreshTokenRequest;
-import com.jadmin.auth.interfaces.dto.AuthDtos.RefreshTokenResponse;
-import com.jadmin.auth.interfaces.dto.AuthDtos.UserView;
 import com.jadmin.common.security.CurrentUser;
 import java.time.Duration;
 import java.time.Instant;
@@ -54,9 +58,11 @@ public class AuthApplicationService {
   private static final int CAPTCHA_TOLERANCE = 6;
   private static final String DEMO_RESET_CODE = "246810";
 
+  private final AuthUserRepository authUserRepository;
   private final CaptchaStore captchaStore;
-  private final InMemoryAuthUserRepository authUserRepository;
+  private final LoginCredentialCryptoService loginCredentialCryptoService;
   private final LoginFailTracker loginFailTracker;
+  private final LoginLogRepository loginLogRepository;
   private final PasswordResetCodeStore passwordResetCodeStore;
   private final RefreshTokenStore refreshTokenStore;
   private final RevokedSessionStore revokedSessionStore;
@@ -64,18 +70,22 @@ public class AuthApplicationService {
   private final PasswordEncoder passwordEncoder;
 
   public AuthApplicationService(
+      AuthUserRepository authUserRepository,
       CaptchaStore captchaStore,
-      InMemoryAuthUserRepository authUserRepository,
+      LoginCredentialCryptoService loginCredentialCryptoService,
       LoginFailTracker loginFailTracker,
+      LoginLogRepository loginLogRepository,
       PasswordResetCodeStore passwordResetCodeStore,
       RefreshTokenStore refreshTokenStore,
       RevokedSessionStore revokedSessionStore,
       JwtTokenService jwtTokenService,
       PasswordEncoder passwordEncoder
   ) {
-    this.captchaStore = captchaStore;
     this.authUserRepository = authUserRepository;
+    this.captchaStore = captchaStore;
+    this.loginCredentialCryptoService = loginCredentialCryptoService;
     this.loginFailTracker = loginFailTracker;
+    this.loginLogRepository = loginLogRepository;
     this.passwordResetCodeStore = passwordResetCodeStore;
     this.refreshTokenStore = refreshTokenStore;
     this.revokedSessionStore = revokedSessionStore;
@@ -115,7 +125,7 @@ public class AuthApplicationService {
   public CaptchaVerifyResult verifyCaptcha(CaptchaVerifyRequest request) {
     CaptchaChallenge challenge = captchaStore.find(request.challengeId());
     if (challenge == null) {
-      throw AuthError.CAPTCHA_FAILED.exception();
+      throw AuthErrorCode.CAPTCHA_FAILED.exception();
     }
 
     boolean verified = Math.abs(request.value() - challenge.targetX()) <= challenge.tolerance();
@@ -135,34 +145,58 @@ public class AuthApplicationService {
   }
 
   /**
+   * 返回一个用于前端加密登录账号密码的短时效公钥挑战。
+   *
+   * @return 公钥挑战
+   */
+  public LoginCredentialChallenge requestLoginCredentialChallenge() {
+    return loginCredentialCryptoService.issueChallenge();
+  }
+
+  /**
    * 验证账号凭据并创建认证会话。
    *
    * @param request 登录请求
    * @return 登录结果
    */
 
-  public LoginResponse login(LoginRequest request) {
-    CaptchaChallenge challenge = captchaStore.find(request.captchaId());
+  public LoginResponse login(LoginRequest request, String sourceIp) {
+    LoginCredentialPayload credential = loginCredentialCryptoService.resolve(request);
+    CaptchaChallenge challenge = captchaStore.find(credential.captchaId());
     if (challenge == null || !CaptchaStatus.VERIFIED.apiValue().equals(challenge.status())) {
-      throw AuthError.CAPTCHA_PENDING.exception();
+      throw AuthErrorCode.CAPTCHA_PENDING.exception();
     }
 
-    String account = normalizeAccount(request.account());
-    String tenantId = InMemoryAuthUserRepository.DEFAULT_TENANT_ID;
+    String account = normalizeAccount(credential.account());
+    String tenantId = AuthUserRepository.DEFAULT_TENANT_ID;
     if (loginFailTracker.count(tenantId, account) >= 5) {
-      throw AuthError.ACCOUNT_LOCKED.exception();
+      loginLogRepository.recordFailure(tenantId, account, null, sourceIp, "accountLocked");
+      throw AuthErrorCode.ACCOUNT_LOCKED.exception();
     }
 
     AuthUser user = authUserRepository.findByAccount(account).orElse(null);
-    if (user == null || !passwordEncoder.matches(request.password(), user.passwordHash())) {
+    if (user == null || !passwordEncoder.matches(credential.password(), user.passwordHash())) {
       loginFailTracker.increment(tenantId, account);
-      throw AuthError.INVALID_CREDENTIALS.exception();
+      loginLogRepository.recordFailure(
+          tenantId,
+          account,
+          user == null ? null : user.userId(),
+          sourceIp,
+          "invalidCredentials"
+      );
+      throw AuthErrorCode.INVALID_CREDENTIALS.exception();
     }
 
     loginFailTracker.clear(tenantId, account);
-    AuthSession session = buildSession(user, normalizeProvider(request.provider()), "sid-" + UUID.randomUUID(), Instant.now());
+    AuthSession session = buildSession(
+        user,
+        normalizeProvider(credential.provider()),
+        "sid-" + UUID.randomUUID(),
+        Instant.now()
+    );
     AuthTokens tokens = jwtTokenService.issueTokens(session, user.tokenVersion());
     refreshTokenStore.store(tokens.refreshToken(), new RefreshSession(session, user.tokenVersion()), jwtTokenService.refreshTokenTtl());
+    loginLogRepository.recordSuccess(user.tenantId(), user.account(), user.userId(), sourceIp);
     return new LoginResponse(session, tokens);
   }
 
@@ -176,17 +210,20 @@ public class AuthApplicationService {
   public RefreshTokenResponse refresh(RefreshTokenRequest request) {
     RefreshSession refreshSession = refreshTokenStore.find(request.refreshToken());
     if (refreshSession == null) {
-      throw AuthError.TOKEN_EXPIRED.exception();
+      throw AuthErrorCode.TOKEN_EXPIRED.exception();
     }
 
-    AuthUser user = authUserRepository.findByAccount(refreshSession.session().account()).orElse(null);
+    AuthUser user = authUserRepository.findByAccount(
+        refreshSession.session().tenantId(),
+        refreshSession.session().account()
+    ).orElse(null);
     if (user == null) {
-      throw AuthError.INVALID_CREDENTIALS.exception();
+      throw AuthErrorCode.INVALID_CREDENTIALS.exception();
     }
 
     if (user.tokenVersion() != refreshSession.tokenVersion()) {
       refreshTokenStore.delete(request.refreshToken());
-      throw AuthError.TOKEN_EXPIRED.exception();
+      throw AuthErrorCode.TOKEN_EXPIRED.exception();
     }
 
     AuthSession session = buildSession(
@@ -210,12 +247,13 @@ public class AuthApplicationService {
 
   public CurrentUserResponse currentUser(Jwt jwt) {
     CurrentUser currentUser = CurrentUser.fromJwt(jwt);
+    Instant issuedAt = jwt.getIssuedAt();
     AuthSession session = new AuthSession(
         currentUser.account(),
         "password",
         new UserView(currentUser.userId(), currentUser.displayName(), currentUser.roles()),
         currentUser.permissions(),
-        jwt.getIssuedAt() == null ? Instant.now().toString() : jwt.getIssuedAt().toString(),
+        issuedAt == null ? Instant.now().toString() : issuedAt.toString(),
         currentUser.tenantId(),
         currentUser.userId(),
         currentUser.sessionId(),
@@ -247,7 +285,7 @@ public class AuthApplicationService {
 
   public void logoutAll(Jwt jwt) {
     CurrentUser currentUser = CurrentUser.fromJwt(jwt);
-    authUserRepository.findByAccount(currentUser.account())
+    authUserRepository.findByAccount(currentUser.tenantId(), currentUser.account())
         .map(AuthUser::withIncrementedTokenVersion)
         .ifPresent(authUserRepository::save);
     revokedSessionStore.revoke(currentUser.sessionId(), remainingTtl(jwt));
@@ -262,7 +300,7 @@ public class AuthApplicationService {
 
   public PasswordResetCodeResponse sendPasswordResetCode(PasswordResetCodeRequest request) {
     AuthUser user = authUserRepository.findByAccount(normalizeAccount(request.account()))
-        .orElseThrow(() -> AuthError.ACCOUNT_NOT_FOUND.exception());
+        .orElseThrow(() -> AuthErrorCode.ACCOUNT_NOT_FOUND.exception());
 
     passwordResetCodeStore.save(
         user.tenantId(),
@@ -281,11 +319,11 @@ public class AuthApplicationService {
 
   public PasswordResetVerifyResponse verifyPasswordResetCode(PasswordResetVerifyRequest request) {
     AuthUser user = authUserRepository.findByAccount(normalizeAccount(request.account()))
-        .orElseThrow(() -> AuthError.ACCOUNT_NOT_FOUND.exception());
+        .orElseThrow(() -> AuthErrorCode.ACCOUNT_NOT_FOUND.exception());
 
     PasswordResetCodePayload payload = passwordResetCodeStore.find(user.tenantId(), user.account());
     if (payload == null || payload.expiresAt().isBefore(Instant.now()) || !payload.code().equals(request.code())) {
-      throw AuthError.CODE_INVALID.exception();
+      throw AuthErrorCode.CODE_INVALID.exception();
     }
 
     return new PasswordResetVerifyResponse(user.account());
@@ -303,7 +341,7 @@ public class AuthApplicationService {
         new PasswordResetVerifyRequest(request.account(), request.code())
     );
     AuthUser user = authUserRepository.findByAccount(verified.account())
-        .orElseThrow(() -> AuthError.ACCOUNT_NOT_FOUND.exception());
+        .orElseThrow(() -> AuthErrorCode.ACCOUNT_NOT_FOUND.exception());
 
     authUserRepository.save(
         user.withPasswordHash(passwordEncoder.encode(request.password())).withIncrementedTokenVersion()

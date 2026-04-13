@@ -8,10 +8,12 @@ import com.jadmin.common.cache.RedisCacheSupport;
 import com.jadmin.common.cache.codec.CacheCodecFactory;
 import com.jadmin.common.cache.codec.CachePayloadCodec;
 import com.jadmin.common.security.CurrentUser;
-import com.jadmin.system.interfaces.dto.AuditLogItem;
-import com.jadmin.system.interfaces.dto.DictionaryItem;
-import com.jadmin.system.interfaces.dto.LoginLogItem;
-import com.jadmin.system.interfaces.dto.OperLogItem;
+import com.jadmin.system.api.dto.AuditLogItem;
+import com.jadmin.system.api.dto.DictionaryItem;
+import com.jadmin.system.api.dto.LoginLogItem;
+import com.jadmin.system.api.dto.OperLogItem;
+import com.jadmin.system.infrastructure.SystemDictionaryRepository;
+import com.jadmin.system.infrastructure.SystemLogRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -23,10 +25,19 @@ import org.springframework.stereotype.Service;
 public class SystemService {
 
   private final RedisCacheSupport redisCacheSupport;
+  private final SystemDictionaryRepository systemDictionaryRepository;
+  private final SystemLogRepository systemLogRepository;
   private final CachePayloadCodec<List<DictionaryItem>> dictionaryCodec;
 
-  public SystemService(RedisCacheSupport redisCacheSupport, CacheCodecFactory cacheCodecFactory) {
+  public SystemService(
+      RedisCacheSupport redisCacheSupport,
+      SystemDictionaryRepository systemDictionaryRepository,
+      SystemLogRepository systemLogRepository,
+      CacheCodecFactory cacheCodecFactory
+  ) {
     this.redisCacheSupport = redisCacheSupport;
+    this.systemDictionaryRepository = systemDictionaryRepository;
+    this.systemLogRepository = systemLogRepository;
     this.dictionaryCodec = cacheCodecFactory.forListOf(DictionaryItem.class);
   }
 
@@ -41,17 +52,7 @@ public class SystemService {
   public List<DictionaryItem> dictItems(CurrentUser currentUser, String dictType) {
     return redisCacheSupport.getOrLoad(
         dictKey(currentUser, dictType),
-        () -> switch (dictType) {
-          case "region" -> List.of(
-              new DictionaryItem("CN-SH", "Shanghai"),
-              new DictionaryItem("CN-BJ", "Beijing")
-          );
-          case "notice-level" -> List.of(
-              new DictionaryItem("info", "Info"),
-              new DictionaryItem("warning", "Warning")
-          );
-          default -> List.of();
-        }
+        () -> systemDictionaryRepository.findItems(currentUser.tenantId(), dictType)
     );
   }
 
@@ -70,8 +71,8 @@ public class SystemService {
    * @return 审计日志列表
    */
 
-  public List<AuditLogItem> auditLogs() {
-    return List.of(new AuditLogItem("audit-1", "role:update", "demo-admin", true));
+  public List<AuditLogItem> auditLogs(CurrentUser currentUser) {
+    return systemLogRepository.findLatestAuditLogs(currentUser.tenantId());
   }
 
   /**
@@ -80,8 +81,8 @@ public class SystemService {
    * @return 登录日志列表
    */
 
-  public List<LoginLogItem> loginLogs() {
-    return List.of(new LoginLogItem("login-1", "demo-admin", "127.0.0.1", true));
+  public List<LoginLogItem> loginLogs(CurrentUser currentUser) {
+    return systemLogRepository.findLatestLoginLogs(currentUser.tenantId());
   }
 
   /**
@@ -90,7 +91,7 @@ public class SystemService {
    * @return 操作日志列表
    */
 
-  public List<OperLogItem> operLogs() {
-    return List.of(new OperLogItem("oper-1", "menu:query", "demo-admin", true));
+  public List<OperLogItem> operLogs(CurrentUser currentUser) {
+    return systemLogRepository.findLatestOperLogs(currentUser.tenantId());
   }
 }

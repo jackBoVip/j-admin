@@ -1,7 +1,7 @@
 package com.jadmin.auth.infrastructure;
 
-import com.jadmin.auth.interfaces.dto.AuthDtos.AuthSession;
-import com.jadmin.auth.interfaces.dto.AuthDtos.AuthTokens;
+import com.jadmin.auth.api.dto.AuthDtos.AuthSession;
+import com.jadmin.auth.api.dto.AuthDtos.AuthTokens;
 import com.jadmin.common.security.JwtClaimNames;
 import com.jadmin.common.security.JwtSecurityProperties;
 import java.time.Duration;

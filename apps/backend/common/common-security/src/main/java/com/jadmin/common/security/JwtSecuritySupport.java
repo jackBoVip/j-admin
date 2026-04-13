@@ -24,6 +24,9 @@ public final class JwtSecuritySupport {
    */
 
   public static SecretKey hmacSecretKey(String secret) {
+    if (secret == null || secret.isBlank()) {
+      throw new IllegalArgumentException("JWT secret must not be blank.");
+    }
     byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
     return new SecretKeySpec(keyBytes, "HmacSHA256");
   }

@@ -1,0 +1,95 @@
+global:
+  nacos:
+    host: 10.211.55.4
+    port: 30848
+    namespace: ""
+    secretName: jadmin-nacos-secret
+  mysql:
+    host: 10.211.55.3
+    port: 3306
+    database: j_admin
+    secretName: jadmin-db-secret
+  redis:
+    host: 10.211.55.3
+    port: 6379
+    secretName: jadmin-redis-secret
+  jwt:
+    secretName: jadmin-jwt-secret
+    secretKey: secret
+  sqlInitMode: always
+  corsAllowedOriginPatterns: http://localhost:7100,http://127.0.0.1:7100
+  apiDocs:
+    enabled: false
+    swaggerUiEnabled: false
+  imagePullSecrets: []
+
+services:
+  gateway-api:
+    image:
+      repository: gateway-api
+      tag: latest
+      pullPolicy: IfNotPresent
+    replicaCount: 1
+    containerPort: 18080
+    service:
+      type: NodePort
+      port: 18080
+      nodePort: 31080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  auth-center:
+    image:
+      repository: auth-center
+      tag: latest
+      pullPolicy: IfNotPresent
+    replicaCount: 1
+    containerPort: 18081
+    service:
+      type: ClusterIP
+      port: 18081
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+  iam-center:
+    image:
+      repository: iam-center
+      tag: latest
+      pullPolicy: IfNotPresent
+    replicaCount: 1
+    containerPort: 18082
+    service:
+      type: ClusterIP
+      port: 18082
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+  system-center:
+    image:
+      repository: system-center
+      tag: latest
+      pullPolicy: IfNotPresent
+    replicaCount: 1
+    containerPort: 18083
+    service:
+      type: ClusterIP
+      port: 18083
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi

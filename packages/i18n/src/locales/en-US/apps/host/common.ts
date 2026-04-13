@@ -40,4 +40,18 @@ export const hostCommonEnUs = {
   searchNavigateHint: 'Navigate',
   searchCloseHint: 'Close',
   searchHostApp: 'Host',
+  forbiddenTitle: 'You do not have access to this page',
+  forbiddenSubtitle:
+    'The current session has not been granted permission to view this route.',
+  notFoundTitle: 'Page not found',
+  notFoundSubtitle: 'The target route is not registered or is no longer valid.',
+  configErrorTitle: 'Navigation configuration mismatch',
+  configErrorSubtitle:
+    'The server menu tree does not match the local route registry, so this page has been blocked.',
+  navigationLoadErrorTitle: 'Failed to load navigation data',
+  navigationLoadErrorSubtitle:
+    'The current session menu and permissions could not be synchronized. Please retry.',
+  backToHome: 'Back to home',
+  backToFirstPage: 'Go to first accessible page',
+  retry: 'Retry',
 };

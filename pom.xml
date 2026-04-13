@@ -1,0 +1,25 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.jadmin</groupId>
+  <artifactId>j-admin-workspace</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>j-admin-workspace</name>
+
+  <modules>
+    <module>apps/backend/common/common-web</module>
+    <module>apps/backend/common/common-cache</module>
+    <module>apps/backend/common/common-security</module>
+    <module>apps/backend/common/common-mybatis</module>
+    <module>apps/backend/auth-center-api</module>
+    <module>apps/backend/iam-center-api</module>
+    <module>apps/backend/system-center-api</module>
+    <module>apps/backend/auth-center</module>
+    <module>apps/backend/iam-center</module>
+    <module>apps/backend/system-center</module>
+    <module>apps/backend/gateway-api</module>
+  </modules>
+</project>

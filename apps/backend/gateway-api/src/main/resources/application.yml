@@ -44,6 +44,24 @@ spring:
               uri: ${SYSTEM_CENTER_URI:http://127.0.0.1:18083}
               predicates:
                 - Path=/system/**
+            - id: auth-center-api-docs
+              uri: ${AUTH_CENTER_URI:http://127.0.0.1:18081}
+              predicates:
+                - Path=/v3/api-docs/auth-center
+              filters:
+                - SetPath=/v3/api-docs
+            - id: iam-center-api-docs
+              uri: ${IAM_CENTER_URI:http://127.0.0.1:18082}
+              predicates:
+                - Path=/v3/api-docs/iam-center
+              filters:
+                - SetPath=/v3/api-docs
+            - id: system-center-api-docs
+              uri: ${SYSTEM_CENTER_URI:http://127.0.0.1:18083}
+              predicates:
+                - Path=/v3/api-docs/system-center
+              filters:
+                - SetPath=/v3/api-docs
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
@@ -57,8 +75,21 @@ management:
       exposure:
         include: health,info
 
+springdoc:
+  api-docs:
+    enabled: ${JADMIN_API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${JADMIN_SWAGGER_UI_ENABLED:${JADMIN_API_DOCS_ENABLED:true}}
+    urls:
+      - name: auth-center
+        url: /v3/api-docs/auth-center
+      - name: iam-center
+        url: /v3/api-docs/iam-center
+      - name: system-center
+        url: /v3/api-docs/system-center
+
 jadmin:
   security:
     jwt:
       issuer: j-admin
-      secret: ${JADMIN_JWT_SECRET:j-admin-dev-secret-key-j-admin-dev-secret-key}
+      secret: ${JADMIN_JWT_SECRET}

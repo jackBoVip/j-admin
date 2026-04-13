@@ -4,8 +4,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -16,22 +17,25 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
  * 装配缓存基座所需的执行器、策略与监听器。
  */
 
-@Configuration
+@AutoConfiguration
 public class CommonCacheConfiguration {
 
   private static final Logger log = LoggerFactory.getLogger(CommonCacheConfiguration.class);
 
   @Bean(destroyMethod = "close")
+  @ConditionalOnMissingBean(name = "cacheRefreshExecutor")
   ExecutorService cacheRefreshExecutor() {
     return Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("cache-refresh-", 0).factory());
   }
 
   @Bean
+  @ConditionalOnMissingBean
   CacheBackoffPolicy cacheBackoffPolicy() {
     return CacheBackoffPolicy.standard();
   }
 
   @Bean
+  @ConditionalOnMissingBean
   RedisMessageListenerContainer redisMessageListenerContainer(RedisConnectionFactory factory) {
     RedisMessageListenerContainer container = new RedisMessageListenerContainer();
     container.setConnectionFactory(factory);

@@ -8,6 +8,8 @@ import type {
   CaptchaChallenge,
   CaptchaVerifyPayload,
   CaptchaVerifyResult,
+  LoginCredentialChallenge,
+  LoginCredentialEnvelope,
   LoginPayload,
   LoginResult,
   LogoutPayload,
@@ -20,8 +22,13 @@ import type {
   RefreshTokenResult,
   UserStub,
 } from '@j-admin/contracts';
+import { actionRegistry, routeRegistry } from '@j-admin/router';
 
-import { authApiPaths, httpClient } from '@/services/http-client';
+import {
+  authApiPaths,
+  fetchLoginCredentialChallenge,
+  httpClient,
+} from '@/services/http-client';
 
 /**
  * 鉴权服务错误类型。
@@ -37,6 +44,9 @@ export class AuthServiceError extends Error {
   }
 }
 
+const COMMON_VALIDATION_ERROR_CODE = 'COMMON-4000';
+const COMMON_UNEXPECTED_ERROR_CODE = 'COMMON-5000';
+
 function isHttpError(error: unknown): error is {
   response?: {
     data?: unknown;
@@ -51,7 +61,7 @@ function isHttpError(error: unknown): error is {
  * @param error - 捕获到的错误对象。
  * @returns 前端可识别的错误码标识。
  */
-export function resolveAuthErrorCode(error: unknown) {
+export function resolveApiErrorCode(error: unknown) {
   if (isHttpError(error)) {
     const responsePayload =
       typeof error.response?.data === 'object' && error.response?.data
@@ -63,42 +73,31 @@ export function resolveAuthErrorCode(error: unknown) {
       typeof responsePayload.code === 'string'
         ? responsePayload.code
         : undefined;
-    const responseMessage =
-      responsePayload &&
-      'message' in responsePayload &&
-      typeof responsePayload.message === 'string'
-        ? responsePayload.message
-        : undefined;
-
-    // 服务端错误码到前端错误标识的映射表。
-    const codeMap: Record<string, string> = {
-      A0001: 'invalidCredentials',
-      A0002: 'requestFailed',
-      A0004: 'accountLocked',
-      A0005: 'captchaPending',
-    };
-
-    if (responseCode && codeMap[responseCode]) {
-      return codeMap[responseCode];
+    if (responseCode) {
+      return responseCode;
     }
 
-    if (responseMessage) {
-      return responseMessage;
+    if (
+      (error.response?.status ?? 0) >= 400 &&
+      (error.response?.status ?? 0) < 500
+    ) {
+      return COMMON_VALIDATION_ERROR_CODE;
     }
 
-    if (error.response?.status === 404) {
-      return 'accountNotFound';
-    }
-
-    if ([400, 401, 403].includes(error.response?.status ?? 0)) {
-      return 'invalidCredentials';
-    }
-
-    return 'requestFailed';
+    return COMMON_UNEXPECTED_ERROR_CODE;
   }
 
-  return error instanceof AuthServiceError ? error.code : 'invalidCredentials';
+  return error instanceof AuthServiceError
+    ? error.code
+    : COMMON_UNEXPECTED_ERROR_CODE;
 }
+
+const providerSessionPermissions = [
+  ...new Set([
+    ...routeRegistry.flatMap((route) => route.auth ?? []),
+    ...actionRegistry.map((action) => action.permission),
+  ]),
+];
 
 /**
  * 请求验证码挑战（用于滑块验证）。
@@ -147,15 +146,123 @@ export async function verifyCaptchaChallenge(
 export async function loginWithPassword(
   payload: LoginPayload,
 ): Promise<LoginResult> {
+  const requestPayload = await buildEncryptedLoginPayload(payload);
   const { data } = await httpClient.post<LoginResult>(
     authApiPaths.login,
-    payload,
+    requestPayload,
     {
       skipAuth: true,
     },
   );
 
   return data;
+}
+
+function resolveBrowserCrypto() {
+  const browserCrypto = globalThis.crypto;
+  if (!browserCrypto?.subtle) {
+    throw new AuthServiceError(COMMON_UNEXPECTED_ERROR_CODE);
+  }
+  return browserCrypto;
+}
+
+function encodeBase64(bytes: ArrayBuffer | Uint8Array) {
+  const buffer = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let binary = '';
+  const chunkSize = 0x8000;
+
+  for (let index = 0; index < buffer.length; index += chunkSize) {
+    binary += String.fromCharCode(...buffer.subarray(index, index + chunkSize));
+  }
+
+  return globalThis.btoa(binary);
+}
+
+function decodeBase64(value: string) {
+  const binary = globalThis.atob(value);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+
+  return bytes;
+}
+
+async function importLoginPublicKey(challenge: LoginCredentialChallenge) {
+  return resolveBrowserCrypto().subtle.importKey(
+    'spki',
+    decodeBase64(challenge.publicKey),
+    {
+      name: 'RSA-OAEP',
+      hash: 'SHA-256',
+    },
+    false,
+    ['encrypt'],
+  );
+}
+
+async function encryptLoginCredentialEnvelope(
+  payload: LoginPayload,
+  challenge: LoginCredentialChallenge,
+): Promise<LoginCredentialEnvelope> {
+  const browserCrypto = resolveBrowserCrypto();
+  const publicKey = await importLoginPublicKey(challenge);
+  const aesKey = await browserCrypto.subtle.generateKey(
+    {
+      name: 'AES-GCM',
+      length: 256,
+    },
+    true,
+    ['encrypt'],
+  );
+  const iv = browserCrypto.getRandomValues(new Uint8Array(12));
+  const rawAesKey = await browserCrypto.subtle.exportKey('raw', aesKey);
+  const encryptedKey = await browserCrypto.subtle.encrypt(
+    { name: 'RSA-OAEP' },
+    publicKey,
+    rawAesKey,
+  );
+  const credentialPayload = {
+    account: payload.account,
+    password: payload.password,
+    captchaId: payload.captchaId,
+    provider: payload.provider,
+  };
+  const ciphertext = await browserCrypto.subtle.encrypt(
+    {
+      name: 'AES-GCM',
+      iv,
+    },
+    aesKey,
+    new TextEncoder().encode(JSON.stringify(credentialPayload)),
+  );
+
+  return {
+    encryptedKey: encodeBase64(encryptedKey),
+    iv: encodeBase64(iv),
+    ciphertext: encodeBase64(ciphertext),
+  };
+}
+
+async function buildEncryptedLoginPayload(payload: LoginPayload) {
+  if (!payload.password || !payload.captchaId) {
+    throw new AuthServiceError(COMMON_VALIDATION_ERROR_CODE);
+  }
+
+  const challenge = await fetchLoginCredentialChallenge();
+  const credentialEnvelope = await encryptLoginCredentialEnvelope(
+    payload,
+    challenge,
+  );
+
+  return {
+    account: '',
+    provider: payload.provider,
+    captchaId: payload.captchaId,
+    credentialKeyId: challenge.keyId,
+    credentialEnvelope,
+  } satisfies LoginPayload;
 }
 
 /**
@@ -210,11 +317,7 @@ export async function completeProviderLogin(
     account: 'demo-admin',
     provider,
     user,
-    permissions: [
-      'app:j-mf03110-user-center:view',
-      'app:j-mf04110-order-center:view',
-      'app:j-mf01110-system-admin:view',
-    ],
+    permissions: providerSessionPermissions,
     authenticatedAt: new Date(issuedAt).toISOString(),
     tenantId: 'tenant-default',
     userId: 'user-demo-admin',

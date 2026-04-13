@@ -1,5 +1,6 @@
 package com.jadmin.iam;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -7,7 +8,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * IAM 中心子应用启动入口。
  */
 
-@SpringBootApplication(scanBasePackages = "com.jadmin")
+@MapperScan("com.jadmin.iam.infrastructure.persistence.mapper")
+@SpringBootApplication(scanBasePackages = "com.jadmin.iam")
 public class IamCenterApplication {
 
   /**

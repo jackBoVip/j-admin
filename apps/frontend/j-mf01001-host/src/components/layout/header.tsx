@@ -13,7 +13,8 @@ import {
 import { Breadcrumb } from 'antd';
 import { useTranslation } from 'react-i18next';
 
-import { localMenuTree } from '@j-admin/router';
+import type { MenuNode } from '@j-admin/contracts';
+import { toTranslationKey } from '@j-admin/router';
 import { useShellStore as useStore } from '@j-admin/store';
 
 import { HeaderTools } from './header-tools';
@@ -37,24 +38,21 @@ const headerIconMap: Record<string, ReactNode> = {
   TeamOutlined: <TeamOutlined />,
 };
 
-function findMenuByKey(
-  menuTree: typeof localMenuTree,
-  key: string,
-): (typeof localMenuTree)[number] | undefined {
+function findMenuTrail(menuTree: MenuNode[], key: string): MenuNode[] {
   for (const menu of menuTree) {
     if (menu.key === key) {
-      return menu;
+      return [menu];
     }
 
     if (menu.children && menu.children.length > 0) {
-      const target = findMenuByKey(menu.children, key);
-      if (target) {
-        return target;
+      const targetTrail = findMenuTrail(menu.children, key);
+      if (targetTrail.length > 0) {
+        return [menu, ...targetTrail];
       }
     }
   }
 
-  return undefined;
+  return [];
 }
 
 /**
@@ -69,21 +67,11 @@ export function Header({
   leading,
   currentKey,
 }: HeaderProps) {
-  const { t } = useTranslation(['common', 'menu']);
+  const { t } = useTranslation(['common', 'menu', 'user', 'order', 'system']);
   const serviceMenuTree = useStore((state) => state.menuTree);
-  const activeMenuTree =
-    serviceMenuTree.length > 0 ? serviceMenuTree : localMenuTree;
-  const currentMenu = currentKey
-    ? findMenuByKey(activeMenuTree, currentKey)
-    : undefined;
-  const currentLabel = currentMenu
-    ? currentMenu.title.startsWith('menu.')
-      ? t(currentMenu.title)
-      : currentMenu.title
-    : t('common:title');
-  const currentIcon = currentMenu?.icon
-    ? headerIconMap[currentMenu.icon]
-    : null;
+  const menuTreeResolved = useStore((state) => state.menuTreeResolved);
+  const activeMenuTree = menuTreeResolved ? serviceMenuTree : [];
+  const menuTrail = currentKey ? findMenuTrail(activeMenuTree, currentKey) : [];
 
   const items = [
     {
@@ -94,14 +82,22 @@ export function Header({
         </>
       ),
     },
-    {
-      title: (
-        <>
-          {currentIcon}
-          <span>{currentLabel}</span>
-        </>
-      ),
-    },
+    ...(menuTrail.length > 0
+      ? menuTrail.map((menu, index) => ({
+          title: (
+            <>
+              {index === menuTrail.length - 1 && menu.icon
+                ? headerIconMap[menu.icon]
+                : null}
+              <span>{t(toTranslationKey(menu.titleKey))}</span>
+            </>
+          ),
+        }))
+      : [
+          {
+            title: <span>{t('common:title')}</span>,
+          },
+        ]),
   ];
 
   return (

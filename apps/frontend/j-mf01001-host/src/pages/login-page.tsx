@@ -39,7 +39,7 @@ import {
   completeProviderLogin,
   getDemoAuthHint,
   loginWithPassword,
-  resolveAuthErrorCode,
+  resolveApiErrorCode,
 } from '@/services/auth-service';
 import { normalizeRedirectTarget } from '@/utils/auth-routing';
 
@@ -191,7 +191,7 @@ export function LoginPage() {
     } catch (error) {
       setCaptchaModalOpen(false);
       setPendingLoginValues(undefined);
-      messageApi.error(t(`auth:${resolveAuthErrorCode(error)}`));
+      messageApi.error(t(`auth:${resolveApiErrorCode(error)}`));
     } finally {
       setVerifyingLogin(false);
       setSubmitting(false);

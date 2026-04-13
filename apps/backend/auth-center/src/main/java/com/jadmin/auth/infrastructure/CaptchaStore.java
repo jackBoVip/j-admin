@@ -1,6 +1,6 @@
 package com.jadmin.auth.infrastructure;
 
-import com.jadmin.auth.interfaces.dto.AuthDtos.CaptchaChallenge;
+import com.jadmin.auth.api.dto.AuthDtos.CaptchaChallenge;
 import com.jadmin.common.cache.CacheDomain;
 import com.jadmin.common.cache.CacheKey;
 import com.jadmin.common.cache.CacheKeys;

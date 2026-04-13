@@ -8,13 +8,16 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import type {
   AppManifest,
+  RouteKey,
   ShellBridgeSnapshot as BridgeSnapshot,
 } from '@j-admin/contracts';
 import type { MicroAppMessage } from '@j-admin/micro-core';
 import {
-  appDefinitions,
   createAppManifests,
+  findDeepestMenuMatch,
   findManifestByPath,
+  findRouteMetaByPath,
+  validateMenuTree,
 } from '@j-admin/router';
 import {
   dashboardTabKey,
@@ -33,15 +36,18 @@ const PreferencesDrawer = lazy(async () => {
   return { default: module.PreferencesDrawer };
 });
 
-/** 将当前路径映射为菜单/标签的激活 key。 */
-function resolveActiveMenuKey(pathname: string) {
+function resolveActiveTabKey(
+  manifests: AppManifest[],
+  pathname: string,
+): string | undefined {
   if (pathname === '/dashboard') {
-    return 'dashboard';
+    return dashboardTabKey;
   }
 
-  return appDefinitions.find((definition) =>
-    pathname.startsWith(definition.routeBase),
-  )?.name;
+  return (
+    findRouteMetaByPath(pathname)?.appName ??
+    findManifestByPath(manifests, pathname)?.name
+  );
 }
 
 /**
@@ -86,20 +92,38 @@ export function Workspace() {
   const setAuthSession = useStore((state) => state.setAuthSession);
   const setMenuTree = useStore((state) => state.setMenuTree);
   const setTabsMaximized = useStore((state) => state.setTabsMaximized);
+  const removeTabsByKeys = useStore((state) => state.removeTabsByKeys);
+  const menuTree = useStore((state) => state.menuTree);
+  const accessibleRouteKeys = useStore((state) => state.accessibleRouteKeys);
 
   const [lastMessage, setLastMessage] = useState<MicroAppMessage>();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [hasLoadedPreferences, setHasLoadedPreferences] = useState(false);
-  const activeMenuKey = resolveActiveMenuKey(location.pathname);
+  const [navigationReloadVersion, setNavigationReloadVersion] = useState(0);
+  const [navigationState, setNavigationState] = useState<
+    'loading' | 'ready' | 'error'
+  >(authTokens?.accessToken ? 'loading' : 'ready');
+  const [menuValidationIssues, setMenuValidationIssues] = useState<
+    ReturnType<typeof validateMenuTree>['issues']
+  >([]);
+  const activeTabKey = resolveActiveTabKey(manifests, location.pathname);
+  const activeMenuKey = findDeepestMenuMatch(menuTree, location.pathname)?.key;
   const dashboardTabTitle = t('menu:dashboard');
   const orderedTabs = useMemo(() => getOrderedTabs(tabs), [tabs]);
 
   useEffect(() => {
     if (!authTokens?.accessToken) {
+      setNavigationState('ready');
+      setMenuValidationIssues([]);
       return;
     }
 
     let cancelled = false;
+    setNavigationState('loading');
+    setMenuTree([], {
+      accessibleRouteKeys: [],
+      resolved: false,
+    });
 
     void loadShellContext()
       .then(({ session, menus }) => {
@@ -107,15 +131,34 @@ export function Workspace() {
           return;
         }
 
+        const validatedNavigation = validateMenuTree(menus);
+
         setAuthSession(session);
-        setMenuTree(menus);
+        setMenuTree(validatedNavigation.menuTree, {
+          accessibleRouteKeys: validatedNavigation.accessibleRouteKeys,
+          resolved: true,
+        });
+        setMenuValidationIssues(validatedNavigation.issues);
+        setNavigationState('ready');
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (cancelled) {
+          return;
+        }
+
+        setMenuValidationIssues([]);
+        setNavigationState('error');
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [authTokens?.accessToken, setAuthSession, setMenuTree]);
+  }, [
+    authTokens?.accessToken,
+    navigationReloadVersion,
+    setAuthSession,
+    setMenuTree,
+  ]);
 
   useEffect(() => {
     const currentManifest = findManifestByPath(manifests, location.pathname);
@@ -143,23 +186,46 @@ export function Workspace() {
   }, [addTab, dashboardTabTitle, location.pathname, manifests]);
 
   useEffect(() => {
-    if (!findManifestByPath(manifests, location.pathname)) {
+    const routeMeta = findRouteMetaByPath(location.pathname);
+
+    if (
+      navigationState !== 'ready' ||
+      !routeMeta?.appName ||
+      !accessibleRouteKeys.includes(routeMeta.key)
+    ) {
       return;
     }
 
     void import('@j-admin/micro-core').then(({ startMicroApp }) => {
       startMicroApp();
     });
-  }, [location.pathname, manifests]);
+  }, [accessibleRouteKeys, location.pathname, navigationState]);
+
+  useEffect(() => {
+    const removableTabKeys = orderedTabs
+      .filter(
+        (tab) =>
+          tab.key !== dashboardTabKey &&
+          !accessibleRouteKeys.includes(tab.key as RouteKey),
+      )
+      .map((tab) => tab.key);
+
+    if (removableTabKeys.length === 0) {
+      return;
+    }
+
+    navigateAfterTabRemoval(removeTabsByKeys(removableTabKeys));
+  }, [accessibleRouteKeys, orderedTabs, removeTabsByKeys]);
 
   const hostData = useMemo<BridgeSnapshot>(
     () => ({
       theme,
       language,
       permissions,
+      accessibleRouteKeys,
       userStub,
     }),
-    [language, permissions, theme, userStub],
+    [accessibleRouteKeys, language, permissions, theme, userStub],
   );
 
   function navigateToTab(key: string) {
@@ -173,15 +239,15 @@ export function Workspace() {
   function navigateAfterTabRemoval(removedKeys: string[]) {
     if (
       removedKeys.length === 0 ||
-      !activeMenuKey ||
-      !removedKeys.includes(activeMenuKey)
+      !activeTabKey ||
+      !removedKeys.includes(activeTabKey)
     ) {
       return;
     }
 
     const removedKeySet = new Set(removedKeys);
     const activeIndex = orderedTabs.findIndex(
-      (tab) => tab.key === activeMenuKey,
+      (tab) => tab.key === activeTabKey,
     );
     const remainingTabs = orderedTabs.filter(
       (tab) => !removedKeySet.has(tab.key),
@@ -205,7 +271,8 @@ export function Workspace() {
         key={layoutPreset}
         layoutPreset={layoutPreset}
         permissions={permissions}
-        activeKey={activeMenuKey}
+        activeMenuKey={activeMenuKey}
+        activeTabKey={activeTabKey}
         tabs={orderedTabs}
         tabsMaximized={tabsMaximized}
         onNavigate={(path) => {
@@ -250,14 +317,14 @@ export function Workspace() {
           navigateAfterTabRemoval(closeAllTabs());
         }}
         onTabMaximize={(key) => {
-          if (activeMenuKey !== key) {
+          if (activeTabKey !== key) {
             navigateToTab(key);
           }
 
           setTabsMaximized(true);
         }}
         onTabMinimize={(key) => {
-          if (activeMenuKey !== key) {
+          if (activeTabKey !== key) {
             navigateToTab(key);
           }
 
@@ -276,7 +343,13 @@ export function Workspace() {
           hostData={hostData}
           lastMessage={lastMessage}
           tabsReloadVersionByKey={tabsReloadVersionByKey}
+          accessibleRouteKeys={accessibleRouteKeys}
+          menuValidationIssues={menuValidationIssues}
+          navigationState={navigationState}
           onMessageChange={setLastMessage}
+          onRetryNavigation={() => {
+            setNavigationReloadVersion((currentValue) => currentValue + 1);
+          }}
         />
       </LayoutShell>
       {hasLoadedPreferences ? (
